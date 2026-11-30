@@ -17,6 +17,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollBar;
 
+import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageTree;
@@ -60,7 +61,7 @@ class DocTab extends JPanel {
 		// PDF stuff
 		this.file = file;
 		// Start of "Should be done in a background thread"
-		this.doc = PDDocument.load(file);
+		this.doc = Loader.loadPDF(file);
 
 		renderer = new PDFRenderer(doc);
 		addIns = new ArrayList<>(getPageCount());
