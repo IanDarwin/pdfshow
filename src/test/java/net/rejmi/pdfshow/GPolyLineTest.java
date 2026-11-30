@@ -1,26 +1,24 @@
 package net.rejmi.pdfshow;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class GPolyLineTest {
+class GPolyLineTest {
 
 	GPolyLine target;
-	
-	@BeforeClass
-	public static void setUpBeforeClass() throws Exception {
+
+	@BeforeAll
+	static void setUpBeforeClass() throws Exception {
 	}
 
-	@Before
-	public void setUp() throws Exception {
+	@BeforeEach void setUp() throws Exception {
 		target = new GPolyLine(123,  123);
 	}
 
-	@Test
-	public void test() {
+	@Test void test() {
 		target.addPoint(150,  151);
 		System.out.println("Target is " + target);
 		assertEquals(1, target.length());

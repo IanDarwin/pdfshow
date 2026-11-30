@@ -1,18 +1,18 @@
 package net.rejmi.pdfshow;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Graphics;
 import java.util.logging.Logger;
 
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
-public class ContainmentTest {
-	
-	@BeforeClass
-	public static void init() {
+class ContainmentTest {
+
+	@BeforeAll
+	static void init() {
 		LoggerSetup.init();
 	}
 	
@@ -30,44 +30,43 @@ public class ContainmentTest {
 		}
 	};
 
-	@Test
-	public void testContainsULT() {
+	@Test void containsULT() {
 		logger.fine("ContainmentTest.testContainsULT()");
-		assertTrue("ULT", new MockGObject(100, 100, -160, -200).contains(-50, -50));
+		assertTrue(new MockGObject(100, 100, -160, -200).contains(-50, -50), "ULT");
 	}
-	@Test
-	public void testContainsULF() {
+
+	@Test void containsULF() {
 		logger.fine("ContainmentTest.testContainsULF()");
-		assertFalse("ULF", new MockGObject(100, 100, -160, -200).contains(-150, -150));
+		assertFalse(new MockGObject(100, 100, -160, -200).contains(-150, -150), "ULF");
 	}
-	@Test
-	public void testContainsURT() {
+
+	@Test void containsURT() {
 		logger.fine("ContainmentTest.testContainsURT()");
-		assertTrue("URT", new MockGObject(100, 100, +160, -200).contains(+150, -50));
+		assertTrue(new MockGObject(100, 100, +160, -200).contains(+150, -50), "URT");
 	}
-	@Test
-	public void testContainsURF() {
+
+	@Test void containsURF() {
 		logger.fine("ContainmentTest.testContainsURF()");
-		assertFalse("URF", new MockGObject(100, 100, +160, -200).contains(+300, -150));
+		assertFalse(new MockGObject(100, 100, +160, -200).contains(+300, -150), "URF");
 	}
-	@Test
-	public void testContainsLLT() {
+
+	@Test void containsLLT() {
 		logger.fine("ContainmentTest.testContainsLLT()");
-		assertTrue("LLT", new MockGObject(100, 100, -160, +200).contains(50, 150));
+		assertTrue(new MockGObject(100, 100, -160, +200).contains(50, 150), "LLT");
 	}
-	@Test
-	public void testContainsLLF() {
+
+	@Test void containsLLF() {
 		logger.fine("ContainmentTest.testContainsLLF()");
-		assertFalse("LLF", new MockGObject(100, 100, -160, +200).contains(-300, 150));
+		assertFalse(new MockGObject(100, 100, -160, +200).contains(-300, 150), "LLF");
 	}
-	@Test
-	public void testContainsLRT() {
+
+	@Test void containsLRT() {
 		logger.fine("ContainmentTest.testContainsLRT()");
-		assertTrue("LRT", new MockGObject(100, 100, +160, +200).contains(150, 150));
+		assertTrue(new MockGObject(100, 100, +160, +200).contains(150, 150), "LRT");
 	}
-	@Test
-	public void testContainsLRF() {
+
+	@Test void containsLRF() {
 		logger.fine("ContainmentTest.testContainsLRF()");
-		assertFalse("LRF", new MockGObject(100, 100, +160, +200).contains(300, 150));
+		assertFalse(new MockGObject(100, 100, +160, +200).contains(300, 150), "LRF");
 	}
 }
