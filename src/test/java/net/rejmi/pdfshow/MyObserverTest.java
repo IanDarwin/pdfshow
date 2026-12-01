@@ -5,16 +5,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class MyObserverTest {
+class MyObserverTest {
     ObservableHelper target;
 
-    @BeforeEach
-    public void doFirst() {
+	@BeforeEach void doFirst() {
         target = new ObservableHelper();
     }
 
-    @Test
-    public void testAddAndCall() {
+	@Test void addAndCall() {
         final boolean[] seen = {false};
         Observer obs = new Observer() {
             @Override

@@ -1,6 +1,13 @@
 package net.rejmi.pdfshow;
 
+import com.darwinsys.locks.SingleAppInstanceLock;
+
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 import javax.swing.JOptionPane;
 
 public class Main {
@@ -9,14 +16,16 @@ public class Main {
 
     public static boolean isMac = false;
 
+    static SwingGUI instance = null;
+
     public static void main(String[] args) throws Exception {
 
         // Configure logging
         LoggerSetup.init();
 
         isMac = System.getProperty("os.name").toLowerCase().startsWith("mac");
-        // Instantiate main class
-        SwingGUI instance = new SwingGUI();
+
+        MonitorMode monitorMode = MonitorMode.SINGLE;
 
         // Open files from command line, if any
         int argsUsed = 0;
@@ -30,13 +39,13 @@ public class Main {
                     case "-1":
                     case "-s":
                     case "--single":
-                        instance.setMonitorMode(MonitorMode.SINGLE);
+                        monitorMode = MonitorMode.SINGLE;
                         ++argsUsed;
                         break;
                     case "-2":
                     case "-m":
                     case "--multi-monitor":
-                        instance.setMonitorMode(MonitorMode.MULTI);
+                        monitorMode = MonitorMode.MULTI;
                         ++argsUsed;
                         break;
                 }
@@ -44,14 +53,50 @@ public class Main {
         }
         String[] argsLeft = new String[args.length - argsUsed];
         System.arraycopy(args, argsUsed, argsLeft, 0, argsLeft.length);
-        for (String arg : argsLeft) {
-            final File file = new File(arg);
-            if (!file.canRead()) {
-                JOptionPane.showMessageDialog(instance.controlFrame,
-					String.format("Can't read file %s", file));
-                continue;
+
+;
+        String MAILBOX_FILENAME = "PdfShow";
+        if (SingleAppInstanceLock.lockInstance(MAILBOX_FILENAME, opener)) {
+			System.out.println( "We're first! Holding the SingleAppInstanceLock");
+
+            // Instantiate main class
+            instance = new SwingGUI();
+            instance.setMonitorMode(monitorMode);
+
+            for (String arg : argsLeft) {
+                final File file = new File(arg);
+                if (!file.canRead()) {
+                    JOptionPane.showMessageDialog(instance.controlFrame,
+                        String.format("Can't read file %s", file));
+                    continue;
+                }
+                instance.recents.openFile(arg); // Open, and include in Recents dropdown
             }
-            instance.recents.openFile(arg); // Include in Recents dropdown
-        }
+		} else {
+            System.out.println("Subsequent app instance, opening files via SingleAppInstanceLock.");
+			try {
+				final Path mailboxPath = Path.of(SingleAppInstanceLock.MAILBOX_DIR_PATH, MAILBOX_FILENAME);
+                for (String arg : argsLeft) {
+                    Files.writeString(mailboxPath, arg);
+                    Thread.sleep(2000);
+                }
+			} catch (Exception ex) {
+				System.err.println(ex);
+			}
+            // NOW DON'T MAKE AN EMPTY GUI HERE!!!!
+            System.exit(0);
+		}
     }
+
+    static Consumer<String> opener = (arg) -> {
+        Executors.newVirtualThreadPerTaskExecutor().submit(
+                () -> {
+                    try {
+                        System.out.println("Trying to remote open " + arg);
+                        instance.recents.openFile(arg);
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }); // Include in Recents dropdown
+    };
 }
