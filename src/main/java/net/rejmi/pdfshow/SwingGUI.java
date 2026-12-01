@@ -88,6 +88,7 @@ public class SwingGUI {
 	private JTextField searchTF;
 	private JLabel pageCountTF;
 	private final JButton selectButton = new BoxButton(getMyImageIcon("Select")),
+		selectTextButton = new JButton("I"),
 		textButton = new BoxButton(getMyImageIcon("Text")),
 		markerButton = new BoxButton(getMyImageIcon("Marker")),
 		lineButton = new BoxButton(getMyImageIcon("Line")),
@@ -713,12 +714,9 @@ public class SwingGUI {
 		selectButton.addActionListener(e -> gotoState(viewState));
 		toolBox.add(selectButton);
 
-		// Placeholder for "select text" icon
-		var selectTextButton = new JButton("I");
-		selectTextButton.setToolTipText("Select Text");
-		selectTextButton.setEnabled(false);
-		selectTextButton.addActionListener(
-			e -> JOptionPane.showMessageDialog(controlFrame, "Text Selection: Not written yet"));
+		// "Select text" tool: drag over text on the page to copy it
+		selectTextButton.setToolTipText("Select text: drag over it to copy it to the clipboard");
+		selectTextButton.addActionListener(e -> gotoState(textSelectionState));
 		toolBox.add(selectTextButton);
 
 		textButton.addActionListener(e -> gotoState(textDrawState));
@@ -939,6 +937,7 @@ public class SwingGUI {
 	}
 
 	final State viewState = new ViewState(this, selectButton);
+	final State textSelectionState = new TextSelectionState(this, selectTextButton);
 	final State textDrawState = new TextDrawState(this, textButton);
 	final State markingState = new MarkingState(this, markerButton);
 	final State lineDrawState = new LineDrawState(this, lineButton);

@@ -3,9 +3,16 @@ package net.rejmi.pdfshow;
 import javax.swing.*;
 import javax.swing.border.Border;
 import java.awt.*;
+import java.awt.datatransfer.StringSelection;
 import java.awt.event.*;
+import java.awt.geom.Rectangle2D;
+import java.io.IOException;
 import java.util.List;
 import java.util.function.Consumer;
+
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.text.PDFTextStripperByArea;
 
 /** 
  * GUI State class hierarchy - can control interactions differently in each state.
@@ -449,5 +456,170 @@ class IconState extends State {
 		parent.currentTab.addIn(icon);
 		parent.currentTab.repaint();
 		parent.returnToViewState();
+	}
+}
+
+/**
+ * State for selecting text that is part of the PDF page itself (as opposed to
+ * our own GText annotations): press at one corner, drag to the opposite corner,
+ * release. The text inside the dragged rectangle is copied to the clipboard.
+ * <p>
+ * The mouse reports component pixels; PDFBox wants points (1/72") measured
+ * from the top left of the page <em>as displayed</em>, so we divide by the
+ * scale factors DocTab uses to render the page. Then we clip to the page.
+ */
+class TextSelectionState extends State {
+
+	/** Translucent rubber-band rectangle, shown only while dragging. */
+	private static class SelectionBand extends GObject {
+		SelectionBand(int x, int y, int width, int height) {
+			super(x, y, width, height);
+		}
+		@Override
+		void render(Graphics g) {
+			final Graphics2D g2 = (Graphics2D) g;
+			g2.setColor(new Color(0x33, 0x99, 0xFF, 0x40));
+			g2.fillRect(x, y, width, height);
+			g2.setStroke(new BasicStroke(1));
+			g2.setColor(new Color(0x33, 0x99, 0xFF));
+			g2.drawRect(x, y, width, height);
+		}
+	}
+
+	// All of this is captured at mousePressed so that flipping pages or tabs
+	// in mid-drag cannot make us extract from, or clean up, the wrong place.
+	private DocTab tab;
+	private int pageNumber;				// one-based
+	private List<GObject> bandOwner;	// the add-ins list the band is in
+	private SelectionBand band;
+	private int startX, startY;
+
+	TextSelectionState(SwingGUI parent, JButton button) {
+		super(parent, button);
+	}
+
+	@Override
+	public void mousePressed(MouseEvent e) {
+		cleanUp();	// Just in case of a release we never saw
+		if (parent.currentTab == null) {
+			return;
+		}
+		tab = parent.currentTab;
+		pageNumber = tab.getPageNumber();
+		startX = e.getX();
+		startY = e.getY();
+	}
+
+	@Override
+	public void mouseDragged(MouseEvent e) {
+		if (tab == null) {
+			return;
+		}
+		final int x = Math.min(startX, e.getX()), y = Math.min(startY, e.getY());
+		final int w = Math.abs(e.getX() - startX), h = Math.abs(e.getY() - startY);
+		if (band == null) {
+			band = new SelectionBand(x, y, w, h);
+			bandOwner = tab.getCurrentAddIns();
+			bandOwner.add(band);
+		} else {
+			band.x = x; band.y = y; band.width = w; band.height = h;
+		}
+		tab.repaint();
+	}
+
+	@Override
+	public void mouseReleased(MouseEvent e) {
+		if (tab == null) {
+			return;
+		}
+		final DocTab t = tab;
+		final int page = pageNumber;
+		final boolean dragged = band != null;	// else it was just a click
+		final int x0 = startX, y0 = startY, x1 = e.getX(), y1 = e.getY();
+		cleanUp();	// remove the rubber band, forget the drag
+		if (!dragged) {
+			return;
+		}
+
+		final String text;
+		try {
+			text = extractText(t, page, x0, y0, x1, y1);
+		} catch (IOException ex) {
+			SwingGUI.logger.warning("Text selection failed: " + ex);
+			JOptionPane.showMessageDialog(SwingGUI.viewFrame,
+				"Could not extract text: " + ex.getMessage());
+			return;
+		}
+		if (text.isEmpty()) {
+			// Dragged over a blank area or an image: stay in this state to try again
+			SwingGUI.logger.fine("No text in selected area");
+			return;
+		}
+		Toolkit.getDefaultToolkit().getSystemClipboard()
+			.setContents(new StringSelection(text), null);
+		SwingGUI.logger.info("Copied " + text.length() + " characters to clipboard");
+		parent.returnToViewState();
+	}
+
+	@Override
+	public void leaveState() {
+		cleanUp();
+		super.leaveState();
+	}
+
+	/** Remove the rubber band, if any, and forget the drag in progress. */
+	private void cleanUp() {
+		if (band != null) {
+			bandOwner.remove(band);
+			tab.repaint();
+		}
+		band = null;
+		bandOwner = null;
+		tab = null;
+	}
+
+	/**
+	 * Get the text within a rectangle given in the pixel coordinates of the
+	 * rendered page.
+	 * @param t The DocTab (provides document and scaling)
+	 * @param pageNumber One-based page number
+	 * @param x0 first corner X, pixels
+	 * @param y0 first corner Y, pixels
+	 * @param x1 opposite corner X, pixels
+	 * @param y1 opposite corner Y, pixels
+	 * @return The text, trimmed; empty if none (or if the rectangle misses the page)
+	 */
+	static String extractText(DocTab t, int pageNumber, int x0, int y0, int x1, int y1)
+			throws IOException {
+		if (t.scaleX <= 0 || t.scaleY <= 0) {
+			return "";	// page has not been rendered yet
+		}
+		final PDPage page = t.doc.getPage(pageNumber - 1);
+
+		// Size of the page in points, as displayed: a 90/270 degree page
+		// is rendered (and its text positions reported) turned on its side.
+		final PDRectangle box = page.getCropBox();
+		final boolean sideways = page.getRotation() % 180 != 0;
+		final float pageWidth = sideways ? box.getHeight() : box.getWidth();
+		final float pageHeight = sideways ? box.getWidth() : box.getHeight();
+
+		// Pixels to points. Note X and Y are scaled independently.
+		final float left = Math.min(x0, x1) / t.scaleX;
+		final float top = Math.min(y0, y1) / t.scaleY;
+		final float right = Math.max(x0, x1) / t.scaleX;
+		final float bottom = Math.max(y0, y1) / t.scaleY;
+
+		// Intersect with the page, so a drag that strays off it is harmless.
+		final Rectangle2D region = new Rectangle2D.Float(left, top, right - left, bottom - top)
+			.createIntersection(new Rectangle2D.Float(0, 0, pageWidth, pageHeight));
+		if (region.isEmpty()) {
+			return "";
+		}
+
+		final PDFTextStripperByArea stripper = new PDFTextStripperByArea();
+		stripper.setSortByPosition(true);
+		stripper.addRegion("selection", region);
+		stripper.extractRegions(page);
+		return stripper.getTextForRegion("selection").strip();
 	}
 }
