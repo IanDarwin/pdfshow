@@ -284,7 +284,16 @@ class DocTab extends JPanel {
 				if (scaleX == 0) {
 					computeScaling(doc.getPage(0).getBBox(), pdfComponent);
 				}
-				renderer.renderPageToGraphics(pageNumber - 1, (Graphics2D) g, scaleX, scaleY);
+				// PdfBox leaves the Graphics2D in whatever state it used for the
+				// last thing it drew (images set clip and composite, for example),
+				// and GObject.draw() only resets the transform. So render on a
+				// throwaway copy, to keep the annotations from inheriting that.
+				final Graphics2D pdfG = (Graphics2D) g.create();
+				try {
+					renderer.renderPageToGraphics(pageNumber - 1, pdfG, scaleX, scaleY);
+				} finally {
+					pdfG.dispose();
+				}
 				// 3) Our annotations, if any
 				for (GObject obj : getCurrentAddIns()) {
 					obj.draw(g);
