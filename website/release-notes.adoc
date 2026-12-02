@@ -2,6 +2,24 @@
 
 The release notes for current and past releases are in the github under releases.
 
+== Release 1.1.3
+
+Single-instance logic: If you open an additional file from the command line, it will open
+in the already-running instance.
+
+Fixes a long-standing drawing code issue where certain old JPEG images would break drawing.
+
+Adds the ability to copy text from a PDF (does not yet use OCR if the text has been
+replaced by binary image).
+
+Added arrow drawing.
+
+Numerous bug fixes, minor changes, move to newer libraries, etc.
+
+== Release 1.1.2
+
+Not recorded.
+
 == Planned for 1.1.1 release.
 
 === Implemented in current code:

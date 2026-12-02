@@ -70,14 +70,18 @@ On most systems you can start the program from the GUI, or from the command line
 
 This program is intended for slide shows, which are almost always in "landscape mode"
 (oriented like a laptop or computer monitor, not upright like a smartphone).
-Slide decks will be scaled to fit your monitor, so book-style documents
+Slide decks will be scaled to fit your monitor. Book-style documents
 (portrait mode documents) will appear unusually wide, though still readable.
 There is a code issue (https://github.com/IanDarwin/pdfshow/issues/7[Issue#7]) that will improve the scaling.
 
-Like most GUI tools, you can open a file either by passing it on the command line,
-via the `File->Open` menu, or via `CTRL`/`CMD`-O.
+Like most GUI tools, you can open a file several ways:
+
+* By passing it on the command line (`pdfshow my-great-preso.pdf`),
+* Via the `File->Open` menu,
+* Or via `CTRL`/`CMD`-O.
+
 You can have multiple files open, using the tab selector at the top.
-You can drag tabs to change their order in the tabbed pane.
+As expected, you can drag tabs to change their order in the tabbed pane.
 
 === Navigation
 
@@ -126,7 +130,15 @@ You can select the draw tools by clicking, or by their keyboard shortcuts:
 |w|Line (wiggly, a.k.a. PolyLine)
 |o|Oval/Circle
 |r|Rectangle/Square
+|x|Extract Text from PDF
 |====
+
+Most of these will be reasonably obvious to anyone who's used a graphical user interface.
+There's a difference between `Select` and `Extract Text`.
+`Select` is used to pick an "annotation" or drawing element that you've added to the current page.
+Since PDFs consist of a mix of text and images, `Extract Text` lets you select text by _dragging a region_
+and will copy any text within that region nito the cut buffer;
+You can then switch to another program and paste your text in.
 
 The Undo button (or CTRL/Z CMD/Z) _removes_ the most-recently added graphic each time it's pressed.
 To delete an arbitrary graphic, click the `Select` icon then select the item
@@ -135,9 +147,12 @@ VK_UP as it is on some systems) or use the `Edit->Delete Selected` menu item.
 The Trash Can icon is the most drastic: it removes *all* graphics from the current page.
 There's no undo for this at the moment!
 
-Items that you draw are _not_ saved on disk, since that would go against the 
-"make your slides come alive" mantra.
-But I am open to well-reasoned arguments in favor of saving them into the PDF,
+Items that you draw can be saved on disk in a "serialized" (`.ser`) file format.
+You can either enable this in in the bottom left toolbar before exiting the PDF, or save it from the `File` menu.
+The fill will have the same filename as the PDF it is based on.
+You can restore these from the File menu.
+Note that adding or removing pages and re-saving the PDF will cause the restored annotations to appear on the wrong page.
+I am open to well-reasoned arguments in favor of saving them into the PDF,
 especially if accompanied by a "pull request" containing working code.
 
 === Break Timer
