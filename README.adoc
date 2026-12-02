@@ -19,8 +19,8 @@ controls, etc. and aren't really optimized for showing slide decks.
 Wait! Who presents from PDFs?
 https://darwinsys.com/pdfshow[Lots of people. See the website].
 
-`PdfShow` has fewer features than other tools, due to
-its relative youth and, more importantly, its design goals.
+`PdfShow` has fewer features than other tools. This is a feature, not a bug!
+It's down to the program's relative youth and, more importantly, its design goals.
 _Please_ see the https://github.com/IanDarwin/pdfshow/issues[list of issues];
 read through it before condemning the app as incomplete and again before
 adding to it - anyone can create a free github account and add issues there!
@@ -101,6 +101,7 @@ Contributions by a cast of thousands (we hope).
 For now, the main other contributor is Marc Loy.
 All contributors' names are listed on the main github page.
 Thanks In Advance, folks!
+Some code fixes provided by Claude.AI.
 
 Draggable Tab component DnDTabbedPane courtesy of
 https://java-swing-tips.blogspot.com/2008/04/drag-and-drop-tabs-in-jtabbedpane.html
