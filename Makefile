@@ -10,6 +10,6 @@ webpages:
 win-reinstall:	install
 	sh mkinstaller -b && winget uninstall pdfshow && start *.msi
 clean:
-	rm -fr pdfshow-runtime
+	rm -fr pdfshow-runtime target
 clobber:
 	rm pdfshow-1.?.?* # gets rpm, dep, exe, etc.
