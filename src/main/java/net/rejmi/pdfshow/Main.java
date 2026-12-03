@@ -54,7 +54,6 @@ public class Main {
         String[] argsLeft = new String[args.length - argsUsed];
         System.arraycopy(args, argsUsed, argsLeft, 0, argsLeft.length);
 
-;
         String MAILBOX_FILENAME = "PdfShow";
         if (SingleAppInstanceLock.lockInstance(MAILBOX_FILENAME, opener)) {
 			System.out.println( "We're first! Holding the SingleAppInstanceLock");
@@ -73,7 +72,8 @@ public class Main {
                 instance.recents.openFile(arg); // Open, and include in Recents dropdown
             }
 		} else {
-            System.out.println("Subsequent app instance, opening files via SingleAppInstanceLock.");
+            // Just send the filename(s) to the running instance.
+            System.out.println("Subsequent app instance, opening files via SingleAppInstanceLock mailbox");
 			try {
 				final Path mailboxPath = Path.of(SingleAppInstanceLock.MAILBOX_DIR_PATH, MAILBOX_FILENAME);
                 for (String arg : argsLeft) {
@@ -83,20 +83,22 @@ public class Main {
 			} catch (Exception ex) {
 				System.err.println(ex);
 			}
-            // NOW DON'T MAKE AN EMPTY GUI HERE!!!!
+            // DON'T MAKE AN EMPTY GUI HERE!!!!
             System.exit(0);
 		}
     }
 
+    // Used by above code to handle one filename when we are the running instance
     static Consumer<String> opener = (arg) -> {
         Executors.newVirtualThreadPerTaskExecutor().submit(
                 () -> {
                     try {
-                        System.out.println("Trying to remote open " + arg);
+                        System.out.println("Trying to open " + arg);
+                        // Open and Include in Recents dropdown
                         instance.recents.openFile(arg);
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
-                }); // Include in Recents dropdown
+                });
     };
 }
