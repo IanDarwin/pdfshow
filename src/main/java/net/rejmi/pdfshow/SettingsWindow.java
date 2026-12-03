@@ -1,0 +1,110 @@
+package net.rejmi.pdfshow;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.TitledBorder;
+import java.awt.*;
+
+/** Initial sketch of a Settings window.
+ * The "Settings" in the left toolbar is for things you might change often;
+ * this SettingsWindow is for things that are more global in scope.
+ * Sample usage:
+ * JButton openSettings = new JButton("Open Settings");
+ * openSettings.addActionListener(e -> {
+ *     SettingsWindow window = new SettingsWindow();
+ *     window.setVisible(true);
+ * });
+ */
+public class SettingsWindow extends JFrame {
+
+    private final JCheckBox saveAnnotationsCheck;
+    private final JCheckBox restoreAnnotationsCheck;
+    private final JCheckBox reopenLastPageCheck;
+
+    public SettingsWindow() {
+        super("Settings");
+
+        JPanel contentPane = new JPanel(new BorderLayout(10, 10));
+        contentPane.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(UIManager.getColor("controlShadow")),
+                new EmptyBorder(16, 16, 16, 16)
+        ));
+
+        // Main form container using GridBagLayout for clean two-column alignment
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        formPanel.setBorder(BorderFactory.createTitledBorder(
+                BorderFactory.createEtchedBorder(),
+                "Document & Annotation Preferences",
+                TitledBorder.LEFT,
+                TitledBorder.TOP
+        ));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(8, 12, 8, 12);
+        gbc.anchor = GridBagConstraints.WEST;
+
+        // Initialize boolean controls
+        saveAnnotationsCheck = new JCheckBox();
+        restoreAnnotationsCheck = new JCheckBox();
+        reopenLastPageCheck = new JCheckBox();
+
+        int row = 0;
+        addSettingRow(formPanel, gbc, row++, "Save annotations on exit?", saveAnnotationsCheck);
+        addSettingRow(formPanel, gbc, row++, "Restore annotations on open?", restoreAnnotationsCheck);
+        addSettingRow(formPanel, gbc, row++, "Re-open at last page viewed?", reopenLastPageCheck);
+
+        // Example of how a future text setting fits into this layout:
+        // JTextField authorField = new JTextField(15);
+        // addSettingRow(formPanel, gbc, row++, "Default annotation author:", authorField);
+
+        // ActionListeners for boolean settings
+        saveAnnotationsCheck.addActionListener(e ->
+                System.out.println("Save annotations on exit: " + saveAnnotationsCheck.isSelected())
+        );
+
+        restoreAnnotationsCheck.addActionListener(e ->
+                System.out.println("Restore annotations on open: " + restoreAnnotationsCheck.isSelected())
+        );
+
+        reopenLastPageCheck.addActionListener(e ->
+                System.out.println("Re-open at last page viewed: " + reopenLastPageCheck.isSelected())
+        );
+
+        contentPane.add(formPanel, BorderLayout.CENTER);
+
+        // Done button at BorderLayout.SOUTH
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JButton doneButton = new JButton("Done");
+        doneButton.addActionListener(e -> dispose());
+        buttonPanel.add(doneButton);
+        contentPane.add(buttonPanel, BorderLayout.SOUTH);
+
+        setLayout(new BorderLayout());
+        add(contentPane, BorderLayout.CENTER);
+
+        setLocationRelativeTo(null);
+        pack();
+    }
+
+    /**
+     * Helper method to add a label and any JComponent (JCheckBox, JTextField, JComboBox)
+     * in a consistent two-column layout.
+     */
+    private void addSettingRow(JPanel panel, GridBagConstraints gbc, int row, String labelText, JComponent control) {
+        gbc.gridy = row;
+
+        // Column 0: Label
+        gbc.gridx = 0;
+        gbc.weightx = 0.0;
+        gbc.fill = GridBagConstraints.NONE;
+        JLabel label = new JLabel(labelText);
+        label.setLabelFor(control);
+        panel.add(label, gbc);
+
+        // Column 1: Control
+        gbc.gridx = 1;
+        gbc.weightx = 1.0;
+        gbc.fill = (control instanceof JTextField) ? GridBagConstraints.HORIZONTAL : GridBagConstraints.NONE;
+        panel.add(control, gbc);
+    }
+}
