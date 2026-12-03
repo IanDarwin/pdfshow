@@ -55,7 +55,7 @@ public class SettingsWindow extends JFrame {
         addSettingRow(formPanel, gbc, row++, "Save annotations on exit?", saveAnnotationsCheck);
         addSettingRow(formPanel, gbc, row++, "Restore annotations on open?", restoreAnnotationsCheck);
         addSettingRow(formPanel, gbc, row++, "Re-open at last page viewed?", reopenLastPageCheck);
-        addSettingRow(formPanel, gbc, row++, "Keep Page Aspect Ration", aspectFittingCheck);
+        addSettingRow(formPanel, gbc, row++, "Keep Page Aspect Ratio", aspectFittingCheck);
 
         // Example of how a future text setting fits into this layout:
         // JTextField authorField = new JTextField(15);
