@@ -24,6 +24,8 @@ public class SettingsWindow extends JFrame {
     public SettingsWindow() {
         super("Settings");
 
+        JCheckBox aspectFittingCheck;
+
         JPanel contentPane = new JPanel(new BorderLayout(10, 10));
         contentPane.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(UIManager.getColor("controlShadow")),
@@ -47,15 +49,19 @@ public class SettingsWindow extends JFrame {
         saveAnnotationsCheck = new JCheckBox();
         restoreAnnotationsCheck = new JCheckBox();
         reopenLastPageCheck = new JCheckBox();
+        aspectFittingCheck = new JCheckBox();
 
         int row = 0;
         addSettingRow(formPanel, gbc, row++, "Save annotations on exit?", saveAnnotationsCheck);
         addSettingRow(formPanel, gbc, row++, "Restore annotations on open?", restoreAnnotationsCheck);
         addSettingRow(formPanel, gbc, row++, "Re-open at last page viewed?", reopenLastPageCheck);
+        addSettingRow(formPanel, gbc, row++, "Keep Page Aspect Ration", aspectFittingCheck);
 
         // Example of how a future text setting fits into this layout:
         // JTextField authorField = new JTextField(15);
         // addSettingRow(formPanel, gbc, row++, "Default annotation author:", authorField);
+
+        // Set defaults here?
 
         // ActionListeners for boolean settings
         saveAnnotationsCheck.addActionListener(e ->
@@ -68,6 +74,10 @@ public class SettingsWindow extends JFrame {
 
         reopenLastPageCheck.addActionListener(e ->
                 System.out.println("Re-open at last page viewed: " + reopenLastPageCheck.isSelected())
+        );
+
+        aspectFittingCheck.addActionListener(e ->
+                System.out.println("Keep Aspect Ratio: " + aspectFittingCheck.isSelected())
         );
 
         contentPane.add(formPanel, BorderLayout.CENTER);

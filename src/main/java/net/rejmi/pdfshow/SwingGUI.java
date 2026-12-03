@@ -422,6 +422,13 @@ public class SwingGUI {
 			currentTab.deleteSelected();
 		});
 		editMenu.add(deleteItemMI);
+		editMenu.addSeparator();
+		JMenuItem settingsMI = MenuUtils.mkMenuItem(rb, "edit", "settings");
+		settingsMI.addActionListener(e -> {
+			SettingsWindow window = new SettingsWindow();
+			window.setVisible(true);
+		});
+		editMenu.add(settingsMI);
 
 		JMenuItem miFind = MenuUtils.mkMenuItem(rb, "edit", "find");
 		miFind.setAccelerator(KeyStroke.getKeyStroke(
