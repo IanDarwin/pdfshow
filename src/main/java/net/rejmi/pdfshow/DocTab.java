@@ -105,6 +105,10 @@ class DocTab extends JPanel {
 
 	record PageScale(float x, float y) {}
 
+	PageScale currentPageScale() {
+		return pageScale(doc.getPage(pageNumber - 1), pdfComponent.getSize(), Main.FIT_PAGE);
+	}
+
 	void gotoPage(int page) {
 		pageNumber = page;
 		sbar.setValue(pageNumber);
@@ -173,6 +177,7 @@ class DocTab extends JPanel {
 
 	int addIn(GObject gobj) {
 		int ix = getCurrentAddIns().size();
+		gobj.rememberPageScale(currentPageScale());
 		getCurrentAddIns().add(gobj);
 		return ix;
 	}
@@ -181,6 +186,7 @@ class DocTab extends JPanel {
 	void setIn(int ix, GObject gobj) {
 		if (getCurrentAddIns() == null)
 			throw new IllegalStateException("setIn with no list!");
+		gobj.rememberPageScale(currentPageScale());
 		getCurrentAddIns().set(ix, gobj);
 	}
 
@@ -286,9 +292,8 @@ class DocTab extends JPanel {
 				scaleX = scale.x();
 				scaleY = scale.y();
 				// PdfBox leaves the Graphics2D in whatever state it used for the
-				// last thing it drew (images set clip and composite, for example),
-				// and GObject.draw() only resets the transform. So render on a
-				// throwaway copy, to keep the annotations from inheriting that.
+				// last thing it drew (images set clip and composite, for example).
+				// Keep the annotations on the original Swing graphics context.
 				final Graphics2D pdfG = (Graphics2D) g.create();
 				try {
 					if (Main.FIT_PAGE) {
@@ -301,7 +306,7 @@ class DocTab extends JPanel {
 				}
 				// 3) Our annotations, if any
 				for (GObject obj : getCurrentAddIns()) {
-					obj.draw(g);
+					obj.draw(g, scale);
 				}
 			} catch (IOException e) {
 				JOptionPane.showMessageDialog(SwingGUI.instance.controlFrame, "Failure: " + e);

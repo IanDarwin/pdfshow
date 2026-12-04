@@ -3,7 +3,6 @@ package net.rejmi.pdfshow;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.Graphics2D;
-import java.awt.geom.AffineTransform;
 import java.awt.image.ImageObserver;
 import java.io.Serializable;
 import java.net.URL;
@@ -14,21 +13,12 @@ import java.util.logging.Logger;
  * They are not saved with the PDF (yet).
  */
 public abstract class GObject implements Serializable {
-	private static long serialVersionUID = 9823980230823L;
+	// UID used by saved annotations before the reference scale was added.
+	private static final long serialVersionUID = -4180490531555927405L;
 
-	/** pdfbox leaves the Graphics object in upside down mode */
-	// Special care needed so we can run on high-res displays like Retina
-	static final AffineTransform UPRIGHT_TRANSLATE_INSTANCE;
-	static {
-		AffineTransform defaultTransform= 
-			GraphicsEnvironment
-				.getLocalGraphicsEnvironment()
-				.getDefaultScreenDevice()
-				.getDefaultConfiguration()
-				.getDefaultTransform();
-		UPRIGHT_TRANSLATE_INSTANCE = 
-			new AffineTransform(defaultTransform);
-	}
+	// Geometry stays in logical pixels at the page scale at which it was drawn.
+	// Old saved annotations have no reference scale and adopt the first view's.
+	private float referenceScaleX, referenceScaleY;
 	
 	static final Logger logger;
 	static {
@@ -84,13 +74,41 @@ public abstract class GObject implements Serializable {
 	}
 	abstract void render(Graphics g);
 	
-	final void draw(Graphics g) {
-		((Graphics2D)g).setTransform(UPRIGHT_TRANSLATE_INSTANCE);
-		render(g);
-		if (isSelected) {
-			((Graphics2D)g).setStroke(new BasicStroke(2));
-			g.setColor(Color.RED);
-			g.drawRect(x-2, y-2, width + 2, height + 2);
+	final void rememberPageScale(DocTab.PageScale scale) {
+		if (scale.x() > 0 && scale.y() > 0) {
+			referenceScaleX = scale.x();
+			referenceScaleY = scale.y();
+		}
+	}
+
+	private DocTab.PageScale relativeScale(DocTab.PageScale scale) {
+		if (referenceScaleX == 0 || referenceScaleY == 0) {
+			rememberPageScale(scale);
+		}
+		if (referenceScaleX == 0 || referenceScaleY == 0 || scale.x() <= 0 || scale.y() <= 0) {
+			return new DocTab.PageScale(1, 1);
+		}
+		return new DocTab.PageScale(scale.x() / referenceScaleX, scale.y() / referenceScaleY);
+	}
+
+	final Point fromView(int viewX, int viewY, DocTab.PageScale scale) {
+		final var relative = relativeScale(scale);
+		return new Point(Math.round(viewX / relative.x()), Math.round(viewY / relative.y()));
+	}
+
+	final void draw(Graphics g, DocTab.PageScale scale) {
+		final var relative = relativeScale(scale);
+		final Graphics2D layer = (Graphics2D) g.create();
+		try {
+			layer.scale(relative.x(), relative.y());
+			render(layer);
+			if (isSelected) {
+				layer.setStroke(new BasicStroke(2));
+				layer.setColor(Color.RED);
+				layer.drawRect(x-2, y-2, width + 2, height + 2);
+			}
+		} finally {
+			layer.dispose();
 		}
 	}
 	

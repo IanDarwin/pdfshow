@@ -1,10 +1,12 @@
 package net.rejmi.pdfshow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.image.BufferedImage;
 import java.nio.file.Path;
 
@@ -67,10 +69,28 @@ class PageScaleTest {
 			assertEquals(1f, tab.scaleX);
 			assertEquals(1f, tab.scaleY);
 
+			final GRectangle annotation = new GRectangle(40, 20, 20, 20);
+			annotation.lineColor = Color.GREEN;
+			tab.addIn(annotation);
+			assertEquals(Color.GREEN.getRGB(), paint(canvas, 200, 100).getRGB(40, 30));
+
 			final BufferedImage resized = paint(canvas, 300, 100);
 			assertEquals(Main.FIT_PAGE ? Color.BLUE.getRGB() : Color.RED.getRGB(), resized.getRGB(280, 50));
 			assertEquals(Main.FIT_PAGE ? 1f : 1.5f, tab.scaleX);
 			assertEquals(1f, tab.scaleY);
+
+			final BufferedImage enlarged = paint(canvas, 400, 300);
+			final int outlineY = Main.FIT_PAGE ? 60 : 90;
+			assertEquals(Color.GREEN.getRGB(), enlarged.getRGB(80, outlineY));
+			assertEquals(Color.RED.getRGB(), enlarged.getRGB(40, outlineY));
+			final Point hit = annotation.fromView(100, outlineY, tab.currentPageScale());
+			assertEquals(new Point(50, 30), hit);
+			assertTrue(annotation.contains(hit.x, hit.y));
+
+			final Point moved = annotation.fromView(160, outlineY, tab.currentPageScale());
+			annotation.x = moved.x;
+			annotation.y = moved.y;
+			assertEquals(Color.GREEN.getRGB(), paint(canvas, 200, 100).getRGB(80, 40));
 		}
 	}
 
