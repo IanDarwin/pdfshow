@@ -60,7 +60,7 @@ class PageScaleTest {
 			doc.save(file.toFile());
 		}
 
-		final DocTab tab = new DocTab(file.toFile(), null);
+		final DocTab tab = new DocTab(file.toFile());
 		tab.setBackground(Color.BLUE);
 		final JComponent canvas = (JComponent) tab.getComponent(0);
 		try (PDDocument ignored = tab.doc) {

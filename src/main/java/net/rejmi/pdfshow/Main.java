@@ -8,16 +8,23 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import java.util.prefs.Preferences;
 import javax.swing.JOptionPane;
+
+import static net.rejmi.pdfshow.Constants.*;
 
 public class Main {
 
 	public static boolean debug = false;
-
     public static boolean isMac = false;
 
+	// One Preferences to configure them all
+	public static final Preferences prefs = Preferences.userNodeForPackage(Main.class);
+
+	// Keys for use in preferences are in Constants.java
+
     // Keep stretching as the default until fit mode has a Settings UI.
-    static final boolean FIT_PAGE = Boolean.getBoolean("pdfshow.fitPage");
+    static boolean FIT_PAGE;
 
     static SwingGUI instance = null;
 
@@ -27,8 +34,9 @@ public class Main {
         LoggerSetup.init();
 
         isMac = System.getProperty("os.name").toLowerCase().startsWith("mac");
-
         MonitorMode monitorMode = MonitorMode.SINGLE;
+		FIT_PAGE = prefs.getBoolean(KEY_FIT_PAGE, Boolean.getBoolean("pdfshow.fitPage"));
+		prefs.putBoolean(KEY_FIT_PAGE, FIT_PAGE);	// In case changed via -D in CLI.
 
         // Open files from command line, if any
         int argsUsed = 0;

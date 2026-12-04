@@ -20,11 +20,15 @@ import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.filechooser.FileFilter;
 
-import com.darwinsys.swingui.*;
 import org.apache.pdfbox.pdmodel.PDDocumentInformation;
 
+import com.darwinsys.swingui.*;
+
+import static net.rejmi.pdfshow.Constants.*;
+import static net.rejmi.pdfshow.Main.prefs;
+
 /** 
- * Main class of "PDFShow: A simpler PDF viewer"; this class just does Swing UI.
+ * Main Swing GUI class of "PDFShow: The simpler PDF Slideshow viewer".
  * Page numbers: Zero or one? In this class, all page numbers are one-origin.
  * DocTab's API is also one-based; it does the "subtract 1" dance internally.
  * @author Ian Darwin
@@ -47,22 +51,8 @@ public class SwingGUI {
 
 	Desktop desktop;
 	Properties programProps;
-	Preferences prefs = Preferences.userNodeForPackage(SwingGUI.class);
 	final static String PROPS_FILE_NAME = "/pdfshow.properties";
-	// For programProps
-	final static String KEY_FEEDBACK_URL = "feedback_general",
-			KEY_BUG_ENHANCE = "feedback_bug_enhance",
-			KEY_FEEDBACK_EMAIL = "feedback_email",
-			KEY_SOURCE_URL = "source_url",
-			KEY_HOME_URL = "home_url",
-			KEY_VERSION = "version";
-	// For Prefs
-	final static String
-			KEY_SAVE_PAGENUMS = "save pagenums",
-			KEY_SAVE_ANNOS = "save annotations",
-			KEY_JUMP_BACK = "jump back",
-			KEY_ONESHOT = "one_shot_draw_tools",
-			KEY_FILECHOOSER_DIR = "file_chooser_dir";
+
 	final static String EMAIL_TEMPLATE = "mailto:%s?subject=PdfShow Feedback";
 	final static Dimension SQUARE = new Dimension(24, 24);
 	
@@ -1139,7 +1129,7 @@ public class SwingGUI {
 		barHelper.runWithProgressBar( () -> {
 			DocTab t;
 			try {
-				t = new DocTab(file, prefs);
+				t = new DocTab(file);
 			} catch (IOException ex) {
 				throw new RuntimeException("Failed to load " + file, ex);
 			}

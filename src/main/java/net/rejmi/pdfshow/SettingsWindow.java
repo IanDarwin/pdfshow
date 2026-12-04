@@ -5,6 +5,9 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 import java.awt.*;
 
+import static net.rejmi.pdfshow.Constants.*;
+import static net.rejmi.pdfshow.Main.prefs;
+
 /** Initial sketch of a Settings window.
  * The "Settings" in the left toolbar is for things you might change often;
  * this SettingsWindow is for things that are more global in scope.
@@ -51,6 +54,10 @@ public class SettingsWindow extends JFrame {
         reopenLastPageCheck = new JCheckBox();
         aspectFittingCheck = new JCheckBox();
 
+		// Get defaults for settings from shared preferences.
+		// Only do the ones that have been set up.
+		aspectFittingCheck.setEnabled(prefs.getBoolean(KEY_FIT_PAGE, false));
+
         int row = 0;
         addSettingRow(formPanel, gbc, row++, "Save annotations on exit?", saveAnnotationsCheck);
         addSettingRow(formPanel, gbc, row++, "Restore annotations on open?", restoreAnnotationsCheck);
@@ -77,7 +84,7 @@ public class SettingsWindow extends JFrame {
         );
 
         aspectFittingCheck.addActionListener(e ->
-                System.out.println("Keep Aspect Ratio: " + aspectFittingCheck.isSelected())
+				prefs.putBoolean(KEY_FIT_PAGE, aspectFittingCheck.isSelected())
         );
 
         contentPane.add(formPanel, BorderLayout.CENTER);

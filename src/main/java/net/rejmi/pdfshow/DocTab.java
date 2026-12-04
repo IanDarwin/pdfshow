@@ -25,6 +25,8 @@ import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.text.PDFTextStripper;
 
+import static net.rejmi.pdfshow.Main.prefs;
+
 /**
  * A visual rep of one PDF document, for placing within a TabView
  * Page numbers in methods are one-based, but PDFRenderer is
@@ -50,14 +52,11 @@ class DocTab extends JPanel {
 	float scaleX, scaleY;
 	/** Our user's annotations for this doc, indexed by page#-1 to get list */
 	List<List<GObject>> addIns;
-	private final Preferences prefs;
 	
 	/** Construct one Document Tab */
-	DocTab(File file, Preferences prefs) throws IOException {
+	DocTab(File file) throws IOException {
 		super();
 
-		this.prefs = prefs;
-		
 		// PDF stuff
 		this.file = file;
 		// Start of "Should be done in a background thread"
