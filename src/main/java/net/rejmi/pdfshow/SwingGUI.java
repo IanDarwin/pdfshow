@@ -253,22 +253,6 @@ public class SwingGUI {
 				updatePageNumbersDisplay();
 			}
 		});
-		// If view gets resized, must re-calc scaling
-		tabPane.addComponentListener(new ComponentAdapter() { // cannot lambdafy
-			public void componentResized(ComponentEvent e) {
-				int nt = tabPane.getTabCount();
-				for (int i = 0; i < nt; i++) {
-					Component tabComponent = tabPane.getComponent(nt);
-					if (tabPane.getComponent(nt) instanceof DocTab) {
-						DocTab dt = (DocTab) tabComponent;
-						dt.computeScaling(dt.doc.getPage(0).getBBox(), (JComponent) tabComponent);
-					} else {
-						logger.finest(String.format("Tab %d is %s, not DocTab", i, tabComponent.getClass()));
-					}
-				}
-			}
-		});
-
 		viewFrame.setContentPane(splitPane);
 
 		JPanel sidePanel = new JPanel();
