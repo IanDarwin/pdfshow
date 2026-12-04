@@ -63,20 +63,30 @@ public class Main {
             instance.setMonitorMode(monitorMode);
 
             for (String arg : argsLeft) {
+                // Don't try arg parsing here & now.
+                if (arg.startsWith("-")) {
+                    System.out.println("Ignoring option " + arg + "; main already running.");
+                    return;
+                }
                 final File file = new File(arg);
                 if (!file.canRead()) {
                     JOptionPane.showMessageDialog(instance.controlFrame,
-                        String.format("Can't read file %s", file));
+                            String.format("Can't read file %s", file));
                     continue;
                 }
                 instance.recents.openFile(arg); // Open, and include in Recents dropdown
             }
 		} else {
             // Just send the filename(s) to the running instance.
-            System.out.println("Subsequent app instance, opening files via SingleAppInstanceLock mailbox");
 			try {
-				final Path mailboxPath = Path.of(SingleAppInstanceLock.MAILBOX_DIR_PATH, MAILBOX_FILENAME);
+                final Path mailboxPath = Path.of(SingleAppInstanceLock.MAILBOX_DIR_PATH, MAILBOX_FILENAME);
                 for (String arg : argsLeft) {
+                    // Don't try arg parsing here & now.
+                    if (arg.startsWith("-")) {
+                        System.out.println("Ignoring option " + arg + "; main already running.");
+                        return;
+                    }
+                    System.out.printf("Subsequent app instance, opening file %s via SingleAppInstanceLock mailbox\n", arg);
                     Files.writeString(mailboxPath, arg);
                     Thread.sleep(2000);
                 }
@@ -93,8 +103,8 @@ public class Main {
         Executors.newVirtualThreadPerTaskExecutor().submit(
                 () -> {
                     try {
-                        System.out.println("Trying to open " + arg);
-                        // Open and Include in Recents dropdown
+                        System.out.println("Opening " + arg + " here instead of in new instance");
+                        // Open, and Include in Recents dropdown
                         instance.recents.openFile(arg);
                     } catch (IOException e) {
                         throw new RuntimeException(e);
