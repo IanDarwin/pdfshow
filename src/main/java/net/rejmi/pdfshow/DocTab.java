@@ -91,18 +91,22 @@ class DocTab extends JPanel {
 		return file.getName();
 	}
 
-	/**
-	 * Scale PDF to fit - after main window is fully sized.
-	 * Scaling is quick & dirty: works for slide decks, not for books(!).
-	 * XXX Must either constrain ratio or allow to manually adjust.
-	 */
-	public void computeScaling(PDRectangle pdfBBox, JComponent pdfComponent) {
-		final Dimension compSize = pdfComponent.getSize();
-		logger.fine("Component size = " + compSize);
-		scaleX = (float)(compSize.getWidth() / pdfBBox.getWidth());
-		scaleY = (float)(compSize.getHeight() / pdfBBox.getHeight());
-		logger.fine(String.format("Computed scaling %s as %f x %f",
-				file.getName(), scaleX, scaleY));
+	/** Page scale factors in screen axes, including the page's PDF rotation. */
+	static PageScale pageScale(PDPage page, Dimension available, boolean fitPage) {
+		final PDRectangle cropBox = page.getCropBox();
+		final boolean sideways = page.getRotation() % 180 != 0;
+		final float width = sideways ? cropBox.getHeight() : cropBox.getWidth();
+		final float height = sideways ? cropBox.getWidth() : cropBox.getHeight();
+		final float x = available.width / width;
+		final float y = available.height / height;
+		final float fit = Math.min(x, y);
+		return fitPage ? new PageScale(fit, fit) : new PageScale(x, y);
+	}
+
+	record PageScale(float x, float y) {}
+
+	PageScale currentPageScale() {
+		return pageScale(doc.getPage(pageNumber - 1), pdfComponent.getSize(), Main.FIT_PAGE);
 	}
 
 	void gotoPage(int page) {
@@ -173,6 +177,7 @@ class DocTab extends JPanel {
 
 	int addIn(GObject gobj) {
 		int ix = getCurrentAddIns().size();
+		gobj.rememberPageScale(currentPageScale());
 		getCurrentAddIns().add(gobj);
 		return ix;
 	}
@@ -181,6 +186,7 @@ class DocTab extends JPanel {
 	void setIn(int ix, GObject gobj) {
 		if (getCurrentAddIns() == null)
 			throw new IllegalStateException("setIn with no list!");
+		gobj.rememberPageScale(currentPageScale());
 		getCurrentAddIns().set(ix, gobj);
 	}
 
@@ -274,29 +280,33 @@ class DocTab extends JPanel {
 		 */
 		@Override
 		protected void paintComponent(Graphics g) {
-			// 1) Super
-			//super.paintComponent(g);
+			if (getWidth() <= 0 || getHeight() <= 0) {
+				return;
+			}
 			if (pageNumber < 1 || pageNumber > getPageCount()) {
 				throw new IllegalStateException("Ran off end, in paintComponent: pageNumber " + pageNumber);
 			}
 			try {
-				// 2) PdfBox - whole page
-				if (scaleX == 0) {
-					computeScaling(doc.getPage(0).getBBox(), pdfComponent);
-				}
+				// Use the current page and canvas size so a resize or page turn updates the fit.
+				final PageScale scale = pageScale(doc.getPage(pageNumber - 1), getSize(), Main.FIT_PAGE);
+				scaleX = scale.x();
+				scaleY = scale.y();
 				// PdfBox leaves the Graphics2D in whatever state it used for the
-				// last thing it drew (images set clip and composite, for example),
-				// and GObject.draw() only resets the transform. So render on a
-				// throwaway copy, to keep the annotations from inheriting that.
+				// last thing it drew (images set clip and composite, for example).
+				// Keep the annotations on the original Swing graphics context.
 				final Graphics2D pdfG = (Graphics2D) g.create();
 				try {
+					if (Main.FIT_PAGE) {
+						pdfG.setColor(getBackground());
+						pdfG.fillRect(0, 0, getWidth(), getHeight());
+					}
 					renderer.renderPageToGraphics(pageNumber - 1, pdfG, scaleX, scaleY);
 				} finally {
 					pdfG.dispose();
 				}
 				// 3) Our annotations, if any
 				for (GObject obj : getCurrentAddIns()) {
-					obj.draw(g);
+					obj.draw(g, scale);
 				}
 			} catch (IOException e) {
 				JOptionPane.showMessageDialog(SwingGUI.instance.controlFrame, "Failure: " + e);

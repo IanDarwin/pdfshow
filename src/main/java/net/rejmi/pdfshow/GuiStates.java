@@ -160,7 +160,8 @@ class ViewState extends State {
 				gobj.isSelected = false;
 				changed = true;
 			}
-			if (gobj.contains(mx, my)) {
+			final var point = gobj.fromView(mx, my, parent.currentTab.currentPageScale());
+			if (gobj.contains(point.x, point.y)) {
 				SwingGUI.logger.fine("HIT: " + gobj);
 				gobj.isSelected = true;
 				changed = true;
@@ -186,7 +187,8 @@ class ViewState extends State {
 		visitCurrentPageGObjs(gobj -> {
 			if (gobj.isSelected) {
 				// XXX Adjust for mousex - x
-				gobj.x = mx; gobj.y = my;
+				final var point = gobj.fromView(mx, my, parent.currentTab.currentPageScale());
+				gobj.x = point.x; gobj.y = point.y;
 				parent.currentTab.repaint(); // XXX expensive during drag?
 			}
 		});
@@ -524,6 +526,7 @@ class TextSelectionState extends State {
 		} else {
 			band.x = x; band.y = y; band.width = w; band.height = h;
 		}
+		band.rememberPageScale(tab.currentPageScale());
 		tab.repaint();
 	}
 
@@ -603,7 +606,7 @@ class TextSelectionState extends State {
 		final float pageWidth = sideways ? box.getHeight() : box.getWidth();
 		final float pageHeight = sideways ? box.getWidth() : box.getHeight();
 
-		// Pixels to points. Note X and Y are scaled independently.
+		// Pixels to points, using the same scale factors as the page renderer.
 		final float left = Math.min(x0, x1) / t.scaleX;
 		final float top = Math.min(y0, y1) / t.scaleY;
 		final float right = Math.max(x0, x1) / t.scaleX;

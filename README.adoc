@@ -92,6 +92,9 @@ If you want to try building it from source, see the file link:docs/building-from
 
 == Using PdfShow
 
+PdfShow fills the viewing area by default. To fit slides without stretching their aspect ratio,
+add `-Dpdfshow.fitPage=true` before `-jar` when launching the standalone JAR.
+
 "It is intuitively obvious", but see https://darwinsys.com/pdfshow/#using_pdfshow[the web site].
 
 == Credits

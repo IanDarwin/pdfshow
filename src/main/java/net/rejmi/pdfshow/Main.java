@@ -16,6 +16,9 @@ public class Main {
 
     public static boolean isMac = false;
 
+    // Keep stretching as the default until fit mode has a Settings UI.
+    static final boolean FIT_PAGE = Boolean.getBoolean("pdfshow.fitPage");
+
     static SwingGUI instance = null;
 
     public static void main(String[] args) throws Exception {
