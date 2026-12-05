@@ -72,7 +72,6 @@ public class Main {
 			System.out.println( "We're first! Holding the SingleAppInstanceLock");
 
             // Instantiate main GUI class
-            instance = new SwingGUI();
 			final SwingGUI gui = new SwingGUI();
 			final List<String> held;
 			synchronized (startupLock) {
@@ -115,7 +114,7 @@ public class Main {
 					// so a relative name would be resolved against the wrong one.
 					final String absPath = Path.of(arg).toAbsolutePath().normalize().toString();
 					Files.writeString(mailboxPath, absPath);
-                    // Thread.sleep(2000);
+                    Thread.sleep(2000);
                 }
 			} catch (Exception ex) {
 				System.err.println(ex);

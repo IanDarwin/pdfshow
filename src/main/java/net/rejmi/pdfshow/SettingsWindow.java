@@ -13,19 +13,19 @@ import static net.rejmi.pdfshow.Main.prefs;
  * this SettingsWindow is for things that are more global in scope.
  * Sample usage:
  * JButton openSettings = new JButton("Open Settings");
- * openSettings.addActionListener(e -> {
- *     SettingsWindow window = new SettingsWindow();
- *     window.setVisible(true);
- * });
+ * openSettings.addActionListener(e -> new SettingsWindow().setVisible(true));
  */
 public class SettingsWindow extends JFrame {
 
     private final JCheckBox saveAnnotationsCheck;
     private final JCheckBox restoreAnnotationsCheck;
     private final JCheckBox reopenLastPageCheck;
+	private final JTextField slideShowInterval;
+	private final SwingGUI parent;
 
-    public SettingsWindow() {
+    public SettingsWindow(SwingGUI parent) {
         super("Settings");
+		this.parent = parent;
 
         JCheckBox aspectFittingCheck;
 
@@ -53,14 +53,16 @@ public class SettingsWindow extends JFrame {
         restoreAnnotationsCheck = new JCheckBox();
         reopenLastPageCheck = new JCheckBox();
         aspectFittingCheck = new JCheckBox();
+		slideShowInterval = new JTextField(5);
 
 		// Get defaults for settings from shared preferences.
-		// Only do the ones that have been set up.
+		// XXX Do the ones that have been set up.
 		aspectFittingCheck.setSelected(prefs.getBoolean(KEY_FIT_PAGE, false));
 
         int row = 0;
         addSettingRow(formPanel, gbc, row++, "Save annotations on exit?", saveAnnotationsCheck);
         addSettingRow(formPanel, gbc, row++, "Restore annotations on open?", restoreAnnotationsCheck);
+        addSettingRow(formPanel, gbc, row++, "Slide show interval (seconds)", slideShowInterval);
         addSettingRow(formPanel, gbc, row++, "Re-open at last page viewed?", reopenLastPageCheck);
         addSettingRow(formPanel, gbc, row++, "Keep Page Aspect Ratio", aspectFittingCheck);
 
@@ -69,10 +71,22 @@ public class SettingsWindow extends JFrame {
         // addSettingRow(formPanel, gbc, row++, "Default annotation author:", authorField);
 
         // Set defaults here?
+		// XXX
 
-        // ActionListeners for boolean settings
+        // ActionListeners for settings
+
+		slideShowInterval.addActionListener(e -> {
+			var text = slideShowInterval.getText().trim();
+			try {
+				int n = Integer.parseInt(text);
+				parent.setSlideTime(n);
+			} catch (NumberFormatException ex) {
+				JOptionPane.showMessageDialog(null, "Not a valid number: " + text);
+			}
+		});
+
         saveAnnotationsCheck.addActionListener(e ->
-                System.out.println("Save annotations on exit: " + saveAnnotationsCheck.isSelected())
+                parent.setSaveAnnos(saveAnnotationsCheck.isSelected())
         );
 
         restoreAnnotationsCheck.addActionListener(e ->
@@ -80,7 +94,7 @@ public class SettingsWindow extends JFrame {
         );
 
         reopenLastPageCheck.addActionListener(e ->
-                System.out.println("Re-open at last page viewed: " + reopenLastPageCheck.isSelected())
+                parent.setSavePageNumbers(reopenLastPageCheck.isSelected())
         );
 
         aspectFittingCheck.addActionListener(e ->
@@ -99,7 +113,6 @@ public class SettingsWindow extends JFrame {
         setLayout(new BorderLayout());
         add(contentPane, BorderLayout.CENTER);
 
-        setLocationRelativeTo(null);
         pack();
     }
 

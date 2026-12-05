@@ -268,14 +268,11 @@ public class SwingGUI {
 
 		sidePanel.add(new ColorPanel(GObject::setLineColor));
 
-        // SETTINGS
+        // LOCAL SETTINGS
 		sidePanel.add(new Settings(
 				controlFrame,
 				new SettingHandler("fontButton", SettingType.FONT, "Font", GObject.getFont(), GObject::setFont),
 				new SettingHandler("lineWidthButton", SettingType.INTEGER, "Line Thickness", GObject.getLineThickness(), GObject::setLineThickness),
-				new SettingHandler("slideDelayButton", SettingType.INTEGER, "Slide Show Interval", slideTime, this::setSlideTime),
-				new SettingHandler("saveAnnoBox.label", SettingType.BOOLEAN, "", saveAnnos, this::setSaveAnnos),
-				new SettingHandler("memoryBox.label", SettingType.BOOLEAN, "", savePageNumbers, this::setSavePageNumbers),
 				new SettingHandler("jumpbackBox.label", SettingType.BOOLEAN, "", jumpBack, this::setJumpBack)
 				));
 
@@ -302,6 +299,9 @@ public class SwingGUI {
 
 		JMenuBar menuBar = new JMenuBar();
 		ResourceBundle rb = ResourceBundle.getBundle("Menus");
+
+		// FILE Menu
+
 		JMenu fileMenu = MenuUtils.mkMenu(rb, "file");
 		menuBar.add(fileMenu);
 		JMenuItem miOpen = MenuUtils.mkMenuItem(rb, "file", "open");
@@ -375,6 +375,8 @@ public class SwingGUI {
 		miQuit.addActionListener(e -> checkAndQuit());
 		fileMenu.add(miQuit);
 
+		// EDIT Menu
+
 		final JMenu editMenu = MenuUtils.mkMenu(rb, "edit");
 		menuBar.add(editMenu);
 		JMenuItem newPageMI = MenuUtils.mkMenuItem(rb, "edit","newpage");
@@ -396,13 +398,6 @@ public class SwingGUI {
 		});
 		editMenu.add(deleteItemMI);
 		editMenu.addSeparator();
-		JMenuItem settingsMI = MenuUtils.mkMenuItem(rb, "edit", "settings");
-		settingsMI.addActionListener(e -> {
-			SettingsWindow window = new SettingsWindow();
-			window.setVisible(true);
-		});
-		editMenu.add(settingsMI);
-
 		JMenuItem miFind = MenuUtils.mkMenuItem(rb, "edit", "find");
 		miFind.setAccelerator(KeyStroke.getKeyStroke(
 				Main.isMac ? "meta F" : "control F"));
@@ -415,6 +410,15 @@ public class SwingGUI {
 			doSearch(search);
 		});
 		editMenu.add(miFind);
+		editMenu.addSeparator();
+		JMenuItem settingsMI = MenuUtils.mkMenuItem(rb, "edit", "settings");
+		settingsMI.addActionListener(e -> {
+			SettingsWindow window = new SettingsWindow(SwingGUI.this);
+			window.setVisible(true);
+		});
+		editMenu.add(settingsMI);
+
+		// VIEW Menu
 
 		final JMenu viewMenu = MenuUtils.mkMenu(rb, "view");
 		menuBar.add(viewMenu);
@@ -424,6 +428,8 @@ public class SwingGUI {
 		viewMenu.add(favoritesMI);
 
 		setupBreakTimer(rb, viewMenu);
+
+		// SLIDE SHOW Menu
 
 		final JMenu slideshowMenu = MenuUtils.mkMenu(rb, MENU_SLIDESHOW);
 		menuBar.add(slideshowMenu);
@@ -465,6 +471,8 @@ public class SwingGUI {
 		});
 		// XXX: a list of open files with a Pages textfield in each (1, 1-5, or "1,5,6")
 		slideshowMenu.add(ssCustomButton);
+
+		// Help Menu
 
 		final JMenu helpMenu = MenuUtils.mkMenu(rb, "help");
 		menuBar.add(helpMenu);
