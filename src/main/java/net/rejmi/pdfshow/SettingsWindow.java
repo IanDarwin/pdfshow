@@ -56,7 +56,7 @@ public class SettingsWindow extends JFrame {
 
 		// Get defaults for settings from shared preferences.
 		// Only do the ones that have been set up.
-		aspectFittingCheck.setEnabled(prefs.getBoolean(KEY_FIT_PAGE, false));
+		aspectFittingCheck.setSelected(prefs.getBoolean(KEY_FIT_PAGE, false));
 
         int row = 0;
         addSettingRow(formPanel, gbc, row++, "Save annotations on exit?", saveAnnotationsCheck);
