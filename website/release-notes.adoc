@@ -8,6 +8,7 @@ Single-instance logic: If you open an additional file from the command line, it 
 in the already-running instance.
 
 Fixes a long-standing drawing code issue where certain old JPEG images would break drawing.
+Also some fixes around scaling, and around drawing graphics/annotations.
 
 Adds the ability to copy text from a PDF (does not yet use OCR if the text has been
 replaced by binary image).
