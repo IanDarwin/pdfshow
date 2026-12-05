@@ -3,13 +3,15 @@ package net.rejmi.pdfshow;
 import com.darwinsys.locks.SingleAppInstanceLock;
 
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import java.util.prefs.Preferences;
 import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 
 import static net.rejmi.pdfshow.Constants.*;
 
@@ -69,9 +71,20 @@ public class Main {
         if (SingleAppInstanceLock.lockInstance(MAILBOX_FILENAME, opener)) {
 			System.out.println( "We're first! Holding the SingleAppInstanceLock");
 
-            // Instantiate main class
+            // Instantiate main GUI class
             instance = new SwingGUI();
+			final SwingGUI gui = new SwingGUI();
+			final List<String> held;
+			synchronized (startupLock) {
+				instance = gui;
+				held = new ArrayList<>(earlyRequests);
+				earlyRequests.clear();
+			}
+
             instance.setMonitorMode(monitorMode);
+
+			// Requests from other instances that arrived while we were starting up
+			held.forEach(opener);
 
             for (String arg : argsLeft) {
                 // Don't try arg parsing here & now.
@@ -98,8 +111,11 @@ public class Main {
                         return;
                     }
                     System.out.printf("Subsequent app instance, opening file %s via SingleAppInstanceLock mailbox\n", arg);
-                    Files.writeString(mailboxPath, arg);
-                    Thread.sleep(2000);
+					// The running instance has its own working directory,
+					// so a relative name would be resolved against the wrong one.
+					final String absPath = Path.of(arg).toAbsolutePath().normalize().toString();
+					Files.writeString(mailboxPath, absPath);
+                    // Thread.sleep(2000);
                 }
 			} catch (Exception ex) {
 				System.err.println(ex);
@@ -109,17 +125,37 @@ public class Main {
 		}
     }
 
-    // Used by above code to handle one filename when we are the running instance
+    // Requests from other instances that arrive before our GUI exists (the mailbox
+    // watcher starts before SwingGUI is built) are held here until it does.
+    private static final Object startupLock = new Object();
+    private static final List<String> earlyRequests = new ArrayList<>();
+
+    // Used by above code to handle one filename when we are the running instance.
+    // Runs on the mailbox watcher thread, and the tasks it submits have their
+    // exceptions discarded, so failures must be reported here or nobody ever sees them.
     static Consumer<String> opener = (arg) -> {
-        Executors.newVirtualThreadPerTaskExecutor().submit(
-                () -> {
-                    try {
-                        System.out.println("Opening " + arg + " here instead of in new instance");
-                        // Open, and Include in Recents dropdown
-                        instance.recents.openFile(arg);
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                });
+        if (arg.isBlank()) {
+            return;	// Saw the mailbox mid-write (truncated, not yet written)
+        }
+        synchronized (startupLock) {
+            if (instance == null) {
+                earlyRequests.add(arg);
+                return;
+            }
+        }
+        Executors.newVirtualThreadPerTaskExecutor().submit(() -> openHere(arg));
     };
+
+    private static void openHere(String arg) {
+        try {
+            System.out.println("Opening " + arg + " here instead of in new instance");
+            // Open, and Include in Recents dropdown
+            instance.recents.openFile(arg);
+        } catch (Exception e) {
+            System.err.println("Failed to open " + arg + ": " + e);
+            SwingUtilities.invokeLater(() ->
+                JOptionPane.showMessageDialog(instance.controlFrame,
+                    String.format("Can't open %s: %s", arg, e.getMessage())));
+        }
+    }
 }
