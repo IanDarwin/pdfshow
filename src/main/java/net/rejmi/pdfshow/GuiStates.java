@@ -594,8 +594,11 @@ class TextSelectionState extends State {
 	 */
 	static String extractText(DocTab t, int pageNumber, int x0, int y0, int x1, int y1)
 			throws IOException {
-		if (t.scaleX <= 0 || t.scaleY <= 0) {
-			return "";	// page has not been rendered yet
+		// Scale for *this* page at the current size, not t.scaleX/Y, which belong
+		// to whichever page was painted last (decks can mix page sizes).
+		final DocTab.PageScale scale = t.pageScaleFor(pageNumber);
+		if (scale.x() <= 0 || scale.y() <= 0) {
+			return "";	// no size yet
 		}
 		final PDPage page = t.doc.getPage(pageNumber - 1);
 
@@ -607,10 +610,10 @@ class TextSelectionState extends State {
 		final float pageHeight = sideways ? box.getWidth() : box.getHeight();
 
 		// Pixels to points, using the same scale factors as the page renderer.
-		final float left = Math.min(x0, x1) / t.scaleX;
-		final float top = Math.min(y0, y1) / t.scaleY;
-		final float right = Math.max(x0, x1) / t.scaleX;
-		final float bottom = Math.max(y0, y1) / t.scaleY;
+		final float left = Math.min(x0, x1) / scale.x();
+		final float top = Math.min(y0, y1) / scale.y();
+		final float right = Math.max(x0, x1) / scale.x();
+		final float bottom = Math.max(y0, y1) / scale.y();
 
 		// Intersect with the page, so a drag that strays off it is harmless.
 		final Rectangle2D region = new Rectangle2D.Float(left, top, right - left, bottom - top)

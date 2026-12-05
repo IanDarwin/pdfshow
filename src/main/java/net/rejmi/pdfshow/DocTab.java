@@ -105,7 +105,12 @@ class DocTab extends JPanel {
 	record PageScale(float x, float y) {}
 
 	PageScale currentPageScale() {
-		return pageScale(doc.getPage(pageNumber - 1), pdfComponent.getSize(), Main.FIT_PAGE);
+		return pageScaleFor(pageNumber);
+	}
+
+	/** The scale at which the given (one-based) page is shown at the current size. */
+	PageScale pageScaleFor(int pageNum) {
+		return pageScale(doc.getPage(pageNum - 1), pdfComponent.getSize(), Main.FIT_PAGE);
 	}
 
 	void gotoPage(int page) {
