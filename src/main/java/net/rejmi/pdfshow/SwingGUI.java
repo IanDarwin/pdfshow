@@ -69,7 +69,7 @@ public class SwingGUI {
 	JLabel emptyViewScreenLabel = new JLabel("<html><b>PDFShow Display</b><br/>" +
 			"Open a file from the Control window to view.",
 			JLabel.CENTER);
-	DocTab currentTab;
+	volatile DocTab currentTab;
 	private final JButton
 			upButton = new BoxButton(getMyImageIcon("Chevron-Up")),
 			downButton = new BoxButton(getMyImageIcon("Chevron-Down"));
@@ -240,6 +240,7 @@ public class SwingGUI {
 			currentTab = (DocTab)tabPane.getSelectedComponent();
 			if (currentTab != null) { // Avoid NPE on removal
 				updatePageNumbersDisplay();
+				syncPreviewer();
 			}
 		});
 		viewFrame.setContentPane(splitPane);
@@ -1129,32 +1130,52 @@ public class SwingGUI {
 	 * @param file A File descriptor for the file to be opened.
 	 */
 	private void openPdfFile(File file) throws IOException {
-		if (splitPane.getComponent(2) instanceof JLabel) {
-			splitPane.remove(emptyViewScreenLabel);
-			splitPane.add(tabPane, JSplitPane.RIGHT);
-		}
 		barHelper.runWithProgressBar( () -> {
-			DocTab t;
+			final DocTab t;
 			try {
 				t = new DocTab(file);
 			} catch (IOException ex) {
-				throw new RuntimeException("Failed to load " + file, ex);
+				logger.warning("Failed to load " + file + ": " + ex);
+				SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(controlFrame,
+					"Failed to load " + file + ": " + ex.getMessage()));
+				return;
 			}
 			t.setFocusable(true);
 			t.addKeyListener(kl);
 			t.addMouseListener(ml);
 			t.addMouseMotionListener(mml);
 
-			tabPane.addTab(file.getName(), currentTab = t);
-			final int index = tabPane.getTabCount() - 1;
-			tabPane.setSelectedIndex(index);
-			ClosableTabHeader tabComponent = new ClosableTabHeader(this::closeFile, tabPane, t);
-			tabPane.setTabComponentAt(index, tabComponent);
-			int pageNum = savePageNumbers ?
-					prefs.getInt("PAGE#" + file.getName(), -1)
-					: 0;
-			moveToPage(pageNum == -1 ? 0 : pageNum);
+			// Loading can overlap (several files on the command line, the mailbox
+			// thread, the File menu), but JTabbedPane and currentTab are not
+			// thread-safe, so the tab itself is added on the EDT, one at a time.
+			SwingUtilities.invokeLater(() -> showNewTab(file, t));
 		}, () -> logger.fine("Done"));
+	}
+
+	/** Add an already-loaded DocTab to the tabbed pane, and show it. EDT only. */
+	private void showNewTab(File file, DocTab t) {
+		if (splitPane.getComponent(2) instanceof JLabel) {
+			splitPane.remove(emptyViewScreenLabel);
+			splitPane.add(tabPane, JSplitPane.RIGHT);
+		}
+		tabPane.addTab(file.getName(), t);
+		final int index = tabPane.indexOfComponent(t);
+		tabPane.setSelectedIndex(index);
+		currentTab = t;	// The change listener does this too, but not if t was already selected
+		tabPane.setTabComponentAt(index, new ClosableTabHeader(this::closeFile, tabPane, t));
+		int pageNum = savePageNumbers ?
+				prefs.getInt("PAGE#" + file.getName(), -1)
+				: 0;
+		moveToPage(pageNum == -1 ? 0 : pageNum);
+		syncPreviewer();	// moveToPage() does nothing if the page didn't change
+		t.repaint();
+	}
+
+	/** Make the previewer show the current tab's current page. */
+	private void syncPreviewer() {
+		if (previewer != null && currentTab != null) {
+			previewer.setPageNumber(currentTab.getPageNumber());
+		}
 	}
 
 	void closeFile(DocTab dt) {
