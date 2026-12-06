@@ -101,10 +101,10 @@ add `-Dpdfshow.fitPage=true` before `-jar` when launching the standalone JAR.
 
 Program written by Ian Darwin of Rejminet Group Inc.
 Contributions by a cast of thousands (we hope).
-For now, the main other contributor is Marc Loy.
+The main contributors are Marc Loy, Štefan Tóth, and Jenny Dou.
 All contributors' names are listed on the main github page.
-Thanks In Advance, folks!
 Some code fixes provided by Claude.AI.
+Thanks, all!
 
 Draggable Tab component DnDTabbedPane courtesy of
 https://java-swing-tips.blogspot.com/2008/04/drag-and-drop-tabs-in-jtabbedpane.html
