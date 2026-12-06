@@ -203,12 +203,18 @@ public class PrintJobFrame extends JFrame {
 			job.setPageable(new SheetPrinter(tab, pages, notes, perSheet, job.defaultPage()));
 			final PrintRequestAttributeSet attrs = new HashPrintRequestAttributeSet();
 			attrs.add(new Copies(copies));
+			final String where = printers[printerIx].getName();
 			Thread.ofPlatform().name("PdfShow print job").start(() -> {
 				try {
+					SwingGUI.logger.info("Printing %d page(s), %d copies, to \"%s\" via %s".formatted(
+						pages.size(), copies, where, job.getClass().getName()));
 					job.print(attrs);
-				} catch (PrinterException ex) {
+					// For CUPS this only means "handed to the system": see lpstat -W all
+					SwingGUI.logger.info("Print job for \"%s\" handed to the system".formatted(where));
+				} catch (Exception ex) {	// The JDK's print code can throw more than PrinterException
+					SwingGUI.logger.log(java.util.logging.Level.WARNING, "Printing failed", ex);
 					SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(parent,
-						"Printing failed: " + ex.getMessage(), "Print Error", JOptionPane.ERROR_MESSAGE));
+						"Printing failed: " + ex, "Print Error", JOptionPane.ERROR_MESSAGE));
 				}
 			});
 			dispose();
