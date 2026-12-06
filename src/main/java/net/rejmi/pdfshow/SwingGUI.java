@@ -367,8 +367,14 @@ public class SwingGUI {
 		JMenuItem miPrint = MenuUtils.mkMenuItem(rb, "file", "print");
 		miPrint.setAccelerator(KeyStroke.getKeyStroke(
 				Main.isMac ? "meta P" : "control P"));
-		miPrint.addActionListener(e ->
-			JOptionPane.showMessageDialog(controlFrame, "Sorry, not implemented yet"));
+		miPrint.addActionListener(e -> {
+			JPanel panel = new PrintJobPanel();
+			JOptionPane.showConfirmDialog(controlFrame,
+					panel,
+					"Print from Current Tab",
+					JOptionPane.OK_CANCEL_OPTION,
+					JOptionPane.QUESTION_MESSAGE);
+		});
 		fileMenu.add(miPrint);
 
 		fileMenu.addSeparator();
