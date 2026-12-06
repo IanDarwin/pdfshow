@@ -15,10 +15,17 @@ There's an option to preserve each page's aspect ratio, in case you come across 
 with mixed portrait and landscape pages and want them all to keep their "look"
 instead of scaling them to the window size.
 
-Adds the ability to copy text from a PDF (does not yet use OCR if the text has been
-replaced by binary image).
+Add normal printing of pages in various formats. Use CTRL/CMD P or File->Print.
+Note: On some *nix systems lpr isn't in /usr/bin (e.g., OpenBSD);
+on those systems you have to symlink it there, else jobs will silently disappear.
 
-Added arrow drawing.
+	doas ln -sf /usr/local/bin/lpr /usr/bin
+
+Add the ability to copy text from a PDF, using rectangle selection not 
+text-editor style selection. Does not use OCR if the text has been
+replaced by binary image.
+
+Add arrow drawing.
 
 Numerous bug fixes, minor changes, move to newer libraries, etc.
 
