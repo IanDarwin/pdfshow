@@ -1,6 +1,7 @@
 = Release Notes
 
 The release notes for current and past releases are in the github under releases.
+But a more convenient listing follows:
 
 == Release 1.1.3 "Memory Lane"
 
