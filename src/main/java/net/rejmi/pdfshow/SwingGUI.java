@@ -430,7 +430,7 @@ public class SwingGUI {
 		setupBreakTimer(rb, viewMenu);
 
 		// SLIDE SHOW Menu
-
+		// All declared MI's have names beginning with "ss"
 		final JMenu slideshowMenu = MenuUtils.mkMenu(rb, MENU_SLIDESHOW);
 		menuBar.add(slideshowMenu);
 		final JMenuItem ssThisTabFromStartButton = MenuUtils.mkMenuItem(rb, MENU_SLIDESHOW, "thistab_from_start");
@@ -442,8 +442,8 @@ public class SwingGUI {
 		final JMenuItem ssAcrossTabsButton = MenuUtils.mkMenuItem(rb, MENU_SLIDESHOW, "across_tabs");
 		ssAcrossTabsButton.addActionListener(slideshowAcrossTabsAction);
 		slideshowMenu.add(ssAcrossTabsButton);
-		final JMenuItem ssCustomButton = MenuUtils.mkMenuItem(rb, MENU_SLIDESHOW, "custom");
-		ssCustomButton.addActionListener(e -> {
+		final JMenuItem ssCustomMI = MenuUtils.mkMenuItem(rb, MENU_SLIDESHOW, "custom");
+		ssCustomMI.addActionListener(e -> {
 			if (currentTab == null) {
 				JOptionPane.showMessageDialog(controlFrame, "Must be in an open tab",
 						"Try again", JOptionPane.ERROR_MESSAGE);
@@ -469,8 +469,10 @@ public class SwingGUI {
 				System.out.println("Custom Show Canceled");
 			}
 		});
-		// XXX: a list of open files with a Pages textfield in each (1, 1-5, or "1,5,6")
-		slideshowMenu.add(ssCustomButton);
+		slideshowMenu.add(ssCustomMI);
+		final JMenuItem ssStopSlideshowMI = MenuUtils.mkMenuItem(rb, MENU_SLIDESHOW, "stop");
+		ssStopSlideshowMI.addActionListener(e -> slideshowDone = true);
+		slideshowMenu.add(ssStopSlideshowMI);
 
 		// Help Menu
 
