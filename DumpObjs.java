@@ -6,7 +6,7 @@ import java.io.*;
 
 import net.rejmi.pdfshow.GObject;
 
-final static boolean debug = false;
+final static boolean debug = true;
 
 void main(String[] args) throws Exception {
 	if (args.length == 0) {
@@ -29,8 +29,8 @@ void process(String fileName) throws Exception {
 			++i;
 			@SuppressWarnings("unchecked")
 			List<GObject> list = (List<GObject>)obj;
-			if (list.size() > 0) {
-				System.out.println(i + ": " + list);
+			for (GObject g : list) {
+				System.out.println(g);
 			}
 		}
 	} catch (EOFException eof) {

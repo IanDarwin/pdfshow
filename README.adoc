@@ -92,7 +92,7 @@ If you want to try building it from source, see the file link:docs/building-from
 
 == Building from Source
 
-You need Apache Maven and an OpenJDK release 21 or later.
+You need Apache Maven and an Java (usually OpenJDK) release 21 or later.
 
 	mvn clean package assembly:single
 
@@ -100,6 +100,8 @@ The `package` will create a JAR file with just the compiled code.
 The `assembly:single` step will build an 'uber jar' with everything,
 that you can run with `java -jar` or,
 in properly-configured graphical environments, click on to start.
+
+For more details see link:docs/building-from-source.adoc
 
 == Using PdfShow
 

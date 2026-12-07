@@ -4,7 +4,7 @@
 Test the **** out of it!
 * Pick a sillyName (cutesly release name) for the release.
 * Bump the build number and sillyName, and commit and push, in:
-** ver in FOUR FILES pom.xml mkinstaller README.adoc (which also needs sillyName)
+** ver in ALL THESE FILES pom.xml mkinstaller README.adoc (which also needs sillyName)
 * Check latest year date in aboutButton actionlistener in src/main/java/net/rejmi/pdfshow/SwingGUI.java
 * Commit them all.
 * git tag -a -m 'Version x.y.z' vx.y.z

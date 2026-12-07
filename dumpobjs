@@ -1,1 +1,5 @@
+#!/bin/sh
+
+# decode .ser files
+
 java -cp target/classes DumpObjs.java $*
