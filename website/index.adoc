@@ -161,7 +161,7 @@ The break timer is activated from the View menu or from the "clock" button in th
 Set the time you want in the drop-down/textbox at the bottom, and press Start
 to show the count-down window. There are some adjusters like +1 and -1 which add or subtract a minute.
 The window can be resized, moved, etc., in case you need to refer back to the slides
-(as is the case when an attendeed asks a question when on a long break).
+(as is the case when an attendee asks a question when on a long break).
 Just remember to bring the timer window back to the front when finished!
 
 The Break Timer will choose one of several break-related theme photos to use as a background.

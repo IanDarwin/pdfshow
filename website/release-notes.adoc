@@ -30,6 +30,9 @@ Add arrow drawing.
 
 Numerous bug fixes, minor changes, move to newer libraries, etc.
 
+There's a Settings dialog (under the Edit menu) but it is not fully fleshed out yet
+and should not be used.
+
 == Release 1.1.2
 
 Not recorded.
