@@ -25,7 +25,7 @@ public class Main {
 
 	// Keys for use in preferences are in Constants.java
 
-    // Keep stretching as the default until fit mode has a Settings UI.
+    // True = keep page ratio, false = stretch to fit window.
     static boolean FIT_PAGE;
 
     static SwingGUI instance = null;

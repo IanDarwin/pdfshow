@@ -32,19 +32,19 @@ record SettingHandler(String buttonName,
 }
 
 /**
- * The Settings panel 
+ * The Settings JPanel (lower left of main window)
  */
-public class Settings extends JPanel {
+public class SettingsPanel extends JPanel {
 	@Serial
 	private static final long serialVersionUID = 1L;
 	Color curColor;
 
 	/**
-	 * Create the GUI for the Settings pane
+	 * Create the GUI for the SettingsPanel
 	 * @param jf The JFrame ready to receive the items
 	 * @param handlers Array of SettingHandlers
 	 */
-	Settings(JFrame jf, SettingHandler... handlers) {
+	SettingsPanel(JFrame jf, SettingHandler... handlers) {
 
 		setBorder(BorderFactory.createTitledBorder("Settings"));
 		ResourceBundle rb = ResourceBundle.getBundle("Menus");

@@ -270,7 +270,7 @@ public class SwingGUI {
 		sidePanel.add(new ColorPanel(GObject::setLineColor));
 
         // LOCAL SETTINGS
-		sidePanel.add(new Settings(
+		sidePanel.add(new SettingsPanel(
 				controlFrame,
 				new SettingHandler("fontButton", SettingType.FONT, "Font", GObject.getFont(), GObject::setFont),
 				new SettingHandler("lineWidthButton", SettingType.INTEGER, "Line Thickness", GObject.getLineThickness(), GObject::setLineThickness),
