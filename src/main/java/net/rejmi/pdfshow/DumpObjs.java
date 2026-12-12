@@ -8,35 +8,38 @@ import java.io.*;
 
 import net.rejmi.pdfshow.GObject;
 
-final static boolean debug = true;
 
-void main(String[] args) throws Exception {
-	if (args.length == 0) {
-		System.err.println("Usage: DumpObjs annotations-file.ser...");
-		System.exit(1);
-	} else {
-		for (String fname : args) {
-			process(fname);
+public class DumpObjs {
+	final static boolean debug = true;
+
+	public static void main(String[] args) throws Exception {
+		if (args.length == 0) {
+			System.err.println("Usage: DumpObjs annotations-file.ser...");
+			System.exit(1);
+		} else {
+			for (String fname : args) {
+				process(fname);
+			}
 		}
 	}
-}
 
-void process(String fileName) throws Exception {
-	try (var ois = new ObjectInputStream(new FileInputStream(fileName))) {
-		Object obj = null;
-		int i = 0;
-		while ((obj = ois.readObject()) != null) {
-			if (debug) {
-				System.out.println(i + "->" + obj);
+	void process(String fileName) throws Exception {
+		try (var ois = new ObjectInputStream(new FileInputStream(fileName))) {
+			Object obj = null;
+			int i = 0;
+			while ((obj = ois.readObject()) != null) {
+				if (debug) {
+					System.out.println(i + "->" + obj);
+				}
+				++i;
+				@SuppressWarnings("unchecked")
+				List<GObject> list = (List<GObject>)obj;
+				for (GObject g : list) {
+					System.out.println(g);
+				}
 			}
-			++i;
-			@SuppressWarnings("unchecked")
-			List<GObject> list = (List<GObject>)obj;
-			for (GObject g : list) {
-				System.out.println(g);
-			}
+		} catch (EOFException eof) {
+			System.out.println("All done");
 		}
-	} catch (EOFException eof) {
-		System.out.println("All done");
 	}
 }
