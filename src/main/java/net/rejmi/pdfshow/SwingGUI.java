@@ -108,7 +108,7 @@ public class SwingGUI {
 		logger = Logger.getLogger("pdfshow.swingui");
 
 		// For the benefit of macOS users; ignored on other OSes
-		// Configure for macOS if possible/applicable - before JFrame().
+		// Configure for macOS if possible/applicable - before ANY Components.
 		System.setProperty("apple.laf.useScreenMenuBar", "true");
 		System.setProperty("apple.awt.application.name", "PDFShow");
 
@@ -589,13 +589,15 @@ public class SwingGUI {
 		}
 	}
 
-	private void loadAnnotations() {
+	void loadAnnotations(boolean silent) {
 		if (currentTab == null)
 			return;
-		int ret = JOptionPane.showConfirmDialog(controlFrame,
-				"This will replace ALL annotations currently in the file", "Replace?", JOptionPane.YES_NO_OPTION);
-		if (ret != JOptionPane.OK_OPTION) {
-			return;
+		if (!silent) {
+			int ret = JOptionPane.showConfirmDialog(controlFrame,
+					"This will replace ALL annotations currently in the file", "Replace?", JOptionPane.YES_NO_OPTION);
+			if (ret != JOptionPane.OK_OPTION) {
+				return;
+			}
 		}
 		currentTab.addIns.forEach(List::clear);
 		int count = 0;
@@ -611,7 +613,8 @@ public class SwingGUI {
 				gobjs.addAll(list);
 			}
 			currentTab.repaint();
-			JOptionPane.showMessageDialog(viewFrame,
+			if (!silent) {
+				JOptionPane.showMessageDialog(viewFrame,
 					"Loaded " + count + " annotations from " + fileName);
 		} catch (EOFException eof) {
 			JOptionPane.showMessageDialog(viewFrame, "All done.");
