@@ -1,3 +1,5 @@
+package net.rejmi.pdfshow;
+
 import java.io.*;
 
 // Dump the annotations .ser file
@@ -10,7 +12,8 @@ final static boolean debug = true;
 
 void main(String[] args) throws Exception {
 	if (args.length == 0) {
-		process("annotations.ser");
+		System.err.println("Usage: DumpObjs annotations-file.ser...");
+		System.exit(1);
 	} else {
 		for (String fname : args) {
 			process(fname);

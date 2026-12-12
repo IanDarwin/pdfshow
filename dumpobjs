@@ -2,4 +2,4 @@
 
 # decode .ser files
 
-java -cp target/classes DumpObjs.java $*
+java -cp target/classes net.rejmi.pdfshow.DumpObjs.java $*
