@@ -1,6 +1,7 @@
 package net.rejmi.pdfshow;
 
 import java.io.*;
+import java.util.List;
 
 // Dump the annotations .ser file
 // It has a List<GObject> for each slide in the deck.
@@ -23,7 +24,7 @@ public class DumpObjs {
 		}
 	}
 
-	void process(String fileName) throws Exception {
+	static void process(String fileName) throws Exception {
 		try (var ois = new ObjectInputStream(new FileInputStream(fileName))) {
 			Object obj = null;
 			int i = 0;
