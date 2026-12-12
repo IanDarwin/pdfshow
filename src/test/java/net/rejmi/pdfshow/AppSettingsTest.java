@@ -40,10 +40,10 @@ class AppSettingsTest {
 
 	@Test
 	void defaultsAreReturnedAndNothingIsWritten() throws Exception {
-		assertTrue(settings.get(Setting.JUMP_BACK));
+		assertTrue(settings.get(Setting.ONE_SHOT_TOOLS));
 		assertEquals(10, settings.get(Setting.SLIDE_TIME));
 		assertEquals(3, settings.get(Setting.LINE_THICKNESS));
-		assertFalse(settings.get(Setting.FIT_PAGE));
+		assertTrue(settings.get(Setting.FIT_PAGE));
 		assertEquals(0, node.keys().length, "reading must not write");
 		assertFalse(settings.isSet(Setting.SLIDE_TIME));
 	}
@@ -68,9 +68,9 @@ class AppSettingsTest {
 	@Test
 	void legacyKeysAndFormatsAreCompatible() {
 		// What the old code wrote with prefs.putBoolean / putInt
-		node.putBoolean("jump back", false);
+		node.putBoolean("one_shot_draw_tools", false);
 		node.putBoolean("fitpage", true);
-		assertFalse(settings.get(Setting.JUMP_BACK));
+		assertFalse(settings.get(Setting.ONE_SHOT_TOOLS));
 		assertTrue(settings.get(Setting.FIT_PAGE));
 
 		// ...and what we write is readable by the old code
@@ -94,7 +94,7 @@ class AppSettingsTest {
 		assertThrows(IllegalArgumentException.class, () -> settings.set(Setting.SLIDE_TIME, 0));
 		assertThrows(IllegalArgumentException.class, () -> settings.set(Setting.SLIDE_TIME, 100_000));
 		assertThrows(IllegalArgumentException.class, () -> settings.set(Setting.LINE_THICKNESS, -1));
-		assertThrows(IllegalArgumentException.class, () -> settings.set(Setting.JUMP_BACK, null));
+		assertThrows(IllegalArgumentException.class, () -> settings.set(Setting.ONE_SHOT_TOOLS, null));
 		assertThrows(IllegalArgumentException.class, () -> settings.override(Setting.SLIDE_TIME, 0));
 		assertEquals(10, (int) settings.get(Setting.SLIDE_TIME), "rejected set must not change anything");
 		assertFalse(settings.isSet(Setting.SLIDE_TIME));
@@ -110,11 +110,11 @@ class AppSettingsTest {
 	@Test
 	void malformedOrOutOfRangeStoredValuesFallBackToDefault() {
 		node.put("slide_time", "banana");
-		node.put("jump back", "maybe");
+		node.put("one_shot_draw_tools", "maybe");
 		node.put("line_thickness", "9999");	// parses, but out of range
 
 		assertEquals(10, settings.get(Setting.SLIDE_TIME));
-		assertTrue(settings.get(Setting.JUMP_BACK));
+		assertTrue(settings.get(Setting.ONE_SHOT_TOOLS));
 		assertEquals(3, settings.get(Setting.LINE_THICKNESS));
 
 		// and a good write replaces the junk
@@ -143,16 +143,28 @@ class AppSettingsTest {
 	@Test
 	void listenersAreIndependentAndRemovable() {
 		List<String> log = new ArrayList<>();
-		Runnable removeA = settings.addListener(Setting.JUMP_BACK, v -> log.add("A" + v));
-		settings.addListener(Setting.JUMP_BACK, v -> { throw new IllegalStateException("boom"); });
-		settings.addListener(Setting.JUMP_BACK, v -> log.add("C" + v));
+		// The "boom" listener below logs a deliberate warning; keep test output clean
+		var settingsLogger = java.util.logging.Logger.getLogger("pdfshow.settings");
+		var oldLevel = settingsLogger.getLevel();
+		settingsLogger.setLevel(java.util.logging.Level.OFF);
+		try {
+			checkIndependenceAndRemoval(log);
+		} finally {
+			settingsLogger.setLevel(oldLevel);
+		}
+	}
+
+	private void checkIndependenceAndRemoval(List<String> log) {
+		Runnable removeA = settings.addListener(Setting.ONE_SHOT_TOOLS, v -> log.add("A" + v));
+		settings.addListener(Setting.ONE_SHOT_TOOLS, v -> { throw new IllegalStateException("boom"); });
+		settings.addListener(Setting.ONE_SHOT_TOOLS, v -> log.add("C" + v));
 		settings.addListener(Setting.FIT_PAGE, v -> log.add("WRONG"));
 
-		settings.set(Setting.JUMP_BACK, false);
+		settings.set(Setting.ONE_SHOT_TOOLS, false);
 		assertEquals(List.of("Afalse", "Cfalse"), log, "throwing listener must not block others");
 
 		removeA.run();
-		settings.set(Setting.JUMP_BACK, true);
+		settings.set(Setting.ONE_SHOT_TOOLS, true);
 		assertEquals(List.of("Afalse", "Cfalse", "Ctrue"), log);
 	}
 
@@ -213,7 +225,7 @@ class AppSettingsTest {
 	@Test
 	void resetAllClearsEverything() throws Exception {
 		settings.set(Setting.LINE_THICKNESS, 8);
-		settings.set(Setting.JUMP_BACK, false);
+		settings.set(Setting.ONE_SHOT_TOOLS, false);
 		settings.set(Setting.FILECHOOSER_DIR, "/tmp");
 		settings.resetAll();
 		assertEquals(0, node.keys().length);
@@ -234,11 +246,11 @@ class AppSettingsTest {
 		try {
 			boolean[] onEdt = { false };
 			var latch = new java.util.concurrent.CountDownLatch(1);
-			edt.addListener(Setting.JUMP_BACK, v -> {
+			edt.addListener(Setting.ONE_SHOT_TOOLS, v -> {
 				onEdt[0] = SwingUtilities.isEventDispatchThread();
 				latch.countDown();
 			});
-			edt.set(Setting.JUMP_BACK, false);	// from the test (non-EDT) thread
+			edt.set(Setting.ONE_SHOT_TOOLS, false);	// from the test (non-EDT) thread
 			assertTrue(latch.await(5, java.util.concurrent.TimeUnit.SECONDS));
 			assertTrue(onEdt[0]);
 		} finally {

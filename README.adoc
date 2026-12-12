@@ -105,8 +105,9 @@ For more details see link:docs/building-from-source.adoc
 
 == Using PdfShow
 
-PdfShow fills the viewing area by default. To fit slides without stretching their aspect ratio,
-add `-Dpdfshow.fitPage=true` before `-jar` when launching the standalone JAR.
+PdfShow fits each slide to the window without stretching it, keeping its aspect ratio.
+To make slides fill the whole viewing area instead, uncheck the "Fit page keeping aspect ratio"
+option in the Settings window (it takes effect the next time PdfShow starts).
 
 "It is intuitively obvious", but see https://darwinsys.com/pdfshow/#using_pdfshow[the web site].
 

@@ -37,8 +37,7 @@ public class Main {
 
         isMac = System.getProperty("os.name").toLowerCase().startsWith("mac");
         MonitorMode monitorMode = MonitorMode.SINGLE;
-		FIT_PAGE = prefs.getBoolean(KEY_FIT_PAGE, Boolean.getBoolean("pdfshow.fitPage"));
-		prefs.putBoolean(KEY_FIT_PAGE, FIT_PAGE);	// In case changed via -D in CLI.
+		FIT_PAGE = AppSettings.shared().get(Setting.FIT_PAGE);
 
         // Open files from command line, if any
         int argsUsed = 0;
