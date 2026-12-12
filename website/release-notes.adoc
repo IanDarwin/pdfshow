@@ -26,6 +26,8 @@ Add the ability to copy text from a PDF, using rectangle selection not
 text-editor style selection. Does not use OCR if the text has been
 replaced by binary image.
 
+Closing a break timer is one step, not two.
+
 Add arrow drawing.
 
 Numerous bug fixes, minor changes, move to newer libraries, etc.
