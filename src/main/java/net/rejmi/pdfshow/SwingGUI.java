@@ -111,8 +111,7 @@ public class SwingGUI {
 		// For the benefit of macOS users; ignored on other OSes
 		// Configure for macOS if possible/applicable - before JFrame().
 		System.setProperty("apple.laf.useScreenMenuBar", "true");
-		System.setProperty("com.apple.mrj.application.apple.menu.about.name",
-				"PDFShow");
+		System.setProperty("apple.awt.application.name", "PDFShow");
 
 		// Do not reference controlFrame or viewFrame before this call!
 		pickAScreenOrTwo();
