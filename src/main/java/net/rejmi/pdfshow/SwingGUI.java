@@ -59,35 +59,33 @@ public class SwingGUI {
 	final AppSettings settings = AppSettings.shared();
 
 	// GUI Controls - defined here since referenced throughout
+	// N.B. All GUI initializations must be in Constructor, for macOS settings.
 	JFrame controlFrame;
 	static JFrame viewFrame;
-	private final JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
-	private final JTabbedPane tabPane = new DnDTabbedPane();
+	private final JSplitPane splitPane;
+	private JTabbedPane tabPane;
 	JMenuItem aboutMI;
 	JMenuItem settingsMI;
 	JFrame bTimerFrame;
-	JLabel emptyViewScreenLabel = new JLabel("<html><b>PDFShow Display</b><br/>" +
-			"Open a file from the Control window to view.",
-			JLabel.CENTER);
+	JLabel emptyViewScreenLabel;
 	volatile DocTab currentTab;
-	private final JButton
-			upButton = new BoxButton(getMyImageIcon("Chevron-Up")),
-			downButton = new BoxButton(getMyImageIcon("Chevron-Down"));
+	private final JButton upButton, downButton;
 	private JTextField pageNumTF;
 	private JTextField searchTF;
 	private JLabel pageCountTF;
-	private final JButton selectButton = new BoxButton(getMyImageIcon("Select")),
-		selectTextButton = new JButton("I"),
-		textButton = new BoxButton(getMyImageIcon("Text")),
-		markerButton = new BoxButton(getMyImageIcon("Marker")),
-		lineButton = new BoxButton(getMyImageIcon("Line")),
-		arrowButton = new BoxButton(getMyImageIcon("Arrow")),
-		polyLineButton = new BoxButton(getMyImageIcon("PolyLine")),
-		ovalButton = new BoxButton(getMyImageIcon("Oval")),
-		rectangleButton = new BoxButton(getMyImageIcon("Rectangle")),
-		checkButton = new BoxButton(getMyImageIcon("GreenCheck")),
-		nixButton = new BoxButton(getMyImageIcon("RedX")),
-		smileButton = new BoxButton(getMyImageIcon("Smile"));
+	private final JButton
+		selectButton,
+		selectTextButton,
+		textButton,
+		markerButton,
+		lineButton,
+		arrowButton,
+		polyLineButton,
+		ovalButton,
+		rectangleButton,
+		checkButton,
+		nixButton,
+		smileButton;
 	Preview previewer;
 	RecentMenu recents;
 	private BreakTimer breakTimer;
@@ -112,6 +110,40 @@ public class SwingGUI {
 		// Configure for macOS if possible/applicable - before JFrame().
 		System.setProperty("apple.laf.useScreenMenuBar", "true");
 		System.setProperty("apple.awt.application.name", "PDFShow");
+
+		splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
+		tabPane = new DnDTabbedPane();
+		emptyViewScreenLabel = new JLabel("<html><b>PDFShow Display</b><br/>" +
+				"Open a file from the Control window to view.",
+				JLabel.CENTER);
+		upButton = new BoxButton(getMyImageIcon("Chevron-Up"));
+		downButton = new BoxButton(getMyImageIcon("Chevron-Down"));
+		selectButton = new BoxButton(getMyImageIcon("Select"));
+		selectTextButton = new JButton("I");
+		textButton = new BoxButton(getMyImageIcon("Text"));
+		markerButton = new BoxButton(getMyImageIcon("Marker"));
+		lineButton = new BoxButton(getMyImageIcon("Line"));
+		arrowButton = new BoxButton(getMyImageIcon("Arrow"));
+		polyLineButton = new BoxButton(getMyImageIcon("PolyLine"));
+		ovalButton = new BoxButton(getMyImageIcon("Oval"));
+		rectangleButton = new BoxButton(getMyImageIcon("Rectangle"));
+		checkButton = new BoxButton(getMyImageIcon("GreenCheck"));
+		nixButton = new BoxButton(getMyImageIcon("RedX"));
+		smileButton = new BoxButton(getMyImageIcon("Smile"));
+
+		// ButtonBoxen
+		viewState = new ViewState(this, selectButton);
+		textSelectionState = new TextSelectionState(this, selectTextButton);
+		textDrawState = new TextDrawState(this, textButton);
+		markingState = new MarkingState(this, markerButton);
+		lineDrawState = new LineDrawState(this, lineButton);
+		arrowDrawState = new ArrowDrawState(this, arrowButton);
+		polyLineDrawState = new PolyLineDrawState(this, polyLineButton);
+		rectangleState = new RectangleState(this, rectangleButton);
+		ovalState = new OvalState(this, ovalButton);
+		iconStateSmile = new IconState(this, "Smile");
+		iconStateCheck = new IconState(this,  "GreenCheck");
+		iconStateNix = new IconState(this,  "RedX");
 
 		// Do not reference controlFrame or viewFrame before this call!
 		pickAScreenOrTwo();
@@ -171,8 +203,11 @@ public class SwingGUI {
 			JOptionPane.showMessageDialog(controlFrame, "Java Desktop unsupported, help &c may not work.");
 			// Leave it null; check before use
 		}
-		if (desktop != null) {
-			desktop.setAboutHandler(e -> aboutMI.doClick());
+		// These are probably only supported on macOS
+		if (desktop != null  && desktop.isSupported(Desktop.Action.APP_ABOUT)) {
+			desktop.setAboutHandler(_ -> aboutMI.doClick());
+		}
+		if (desktop != null  && desktop.isSupported(Desktop.Action.APP_PREFERENCES)) {
 			desktop.setPreferencesHandler(e -> settingsMI.doClick());
 		}
 
@@ -796,7 +831,7 @@ public class SwingGUI {
 	}
 
 	/** Runs a show "across tabs" */
-	ActionListener slideshowAcrossTabsAction = e -> {
+	private ActionListener slideshowAcrossTabsAction = e -> {
         slideshowDone = false;
         final DocTab tab = currentTab;
         pool.submit(() -> {
@@ -909,18 +944,18 @@ public class SwingGUI {
 		}
 	}
 
-	final State viewState = new ViewState(this, selectButton);
-	final State textSelectionState = new TextSelectionState(this, selectTextButton);
-	final State textDrawState = new TextDrawState(this, textButton);
-	final State markingState = new MarkingState(this, markerButton);
-	final State lineDrawState = new LineDrawState(this, lineButton);
-	final State arrowDrawState = new ArrowDrawState(this, arrowButton);
-	final State polyLineDrawState = new PolyLineDrawState(this, polyLineButton);
-	final State rectangleState = new RectangleState(this, rectangleButton);
-	final State ovalState = new OvalState(this, ovalButton);
-	final State iconStateSmile = new IconState(this, "Smile");
-	final State iconStateCheck = new IconState(this,  "GreenCheck");
-	final State iconStateNix = new IconState(this,  "RedX");
+	final State viewState;
+	final State textSelectionState;
+	final State textDrawState;
+	final State markingState;
+	final State lineDrawState;
+	final State arrowDrawState;
+	final State polyLineDrawState;
+	final State rectangleState;
+	final State ovalState;
+	final State iconStateSmile;
+	final State iconStateCheck;
+	final State iconStateNix;
 
 	// State Management
 
