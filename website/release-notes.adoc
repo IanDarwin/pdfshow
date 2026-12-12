@@ -3,7 +3,7 @@
 The release notes for current and past releases are in the github under releases.
 But a more convenient listing follows:
 
-== Release 1.1.4 "Crack a Mac and Set it back"
+== Release 1.1.4 "Fix a Mac and Get stuff back"
 
 Improved macOS integration: 
 
@@ -13,7 +13,10 @@ Improved macOS integration:
 
 Settings revamped and work more consistently.
 
-Remembering page number on restart debugged and saves even for files with long name or non-UTF8 characters.
+Saving annotations/graphics: they are now saved in ~/.pdfshow, with the full path hashed to avoid
+conflicts between like-named files in different directories.
+
+Remembering page number on restart: debugged and saves even for files with long name or non-UTF8 characters.
 
 == Release 1.1.3 "Memory Lane"
 
