@@ -1,37 +1,6 @@
 [[building]]
 == Building PdfShow From Source
 
-=== Build: Prerequisites
-
-On all platforms you need JDK ({current-java-ver}$$+$$) and Apache Maven installed.
-On Windows `jpackage` has a couple of pre-requisites,
-which it will let you know about if they're not already installed.
-
-If I have been using a pre-release of darwinsys-api, which I often do, you will also have to clone 
-https://github.com/IanDarwin/darwinsys-api[], then `cd darwinsys-api; mvn package install`
-which should install the latest darwinsys-api into your ~/.m2/repository.
-[Not needed for this release].
-
-Then in `pdfshow` you can do `mvn package`, or open it in your Maven-aware IDE and run `Main.java`
-
-=== Build: Making Installable Packages
-
-On Linux, for RPMs, you need `rpm-build` or you will get told that 'rpm' is an invalid type
-(sudo dnf install rpm-build).
-On Linux, for DEBs, you need `fakeroot` (sudo apt install fakeroot).
-
-The install formats are:
-
-[[install-formats]]
-.The Installer Formats
-[options="header",cols="2,4,3"]
-|====
-|OS|Default Format|Other formats with `mkinstaller -t`
-|macOS (Apple Silicon only)|DMG, with copy-to-Applications iconage.|pkg
-|Linux|rpm and deb|-
-|Windows|MSI installer|exe
-|====
-
 === Getting Source
 
 Download the repository from {gh-url}.
@@ -57,6 +26,45 @@ Using Eclipse (no longer actively tested):
 	Enter the URL https://github.com/IanDarwin/pdfshow and click Next
 	On the next dialog, be sure to check Import Existing Projects before Next.
 	PdfShow should show up in the Package Explorer
+
+=== Build: Prerequisites
+
+On all platforms you need JDK ({current-java-ver}$$+$$) and Apache Maven installed.
+On Windows `jpackage` has a couple of pre-requisites,
+which it will let you know about if they're not already installed.
+
+If I have been using a pre-release of darwinsys-api, which I often do, you will also have to clone 
+https://github.com/IanDarwin/darwinsys-api[], then `cd darwinsys-api; mvn package install`
+which should install the latest darwinsys-api into your ~/.m2/repository.
+[Not needed for this release].
+
+Then in `pdfshow` you can do `mvn package`, or open it in your Maven-aware IDE and run `Main.java`
+
+	mvn clean package assembly:single
+
+The `package` will create a JAR file with just the compiled code.
+The `assembly:single` step will build an 'uber jar' with everything,
+that you can run with `java -jar` or,
+in properly-configured graphical environments, click on to start.
+Both jars are left in the `target` folder.
+
+=== Build: Making Installable Packages
+
+On Linux, for RPMs, you need `rpm-build` or you will get told that 'rpm' is an invalid type
+(sudo dnf install rpm-build).
+On Linux, for DEBs, you need `fakeroot` (sudo apt install fakeroot).
+
+The install formats are:
+
+[[install-formats]]
+.The Installer Formats
+[options="header",cols="2,4,3"]
+|====
+|OS|Default Format|Other formats with `mkinstaller -t`
+|macOS (Apple Silicon only)|DMG, with copy-to-Applications iconage.|pkg
+|Linux|rpm and deb|-
+|Windows|MSI installer|exe
+|====
 
 === Trial Runs
 
@@ -118,7 +126,7 @@ This should create an installer or two in the `pdfshow` directory.
 
 Fork the repo, clone your forked copy, make changes, test changes, send a pull request.
 
-== FAQ
+== Developer FAQ
 
 Q: Why didn't I use this for the drawing:
 
