@@ -15,6 +15,10 @@ Settings revamped and work more consistently.
 
 Saving annotations/graphics: they are now saved in ~/.pdfshow, with the full path hashed to avoid
 conflicts between like-named files in different directories.
+This is a breaking change in that existing .ser files will not be found.
+(As a workaround: Open the document, add one annotation, File->Save Annotations; Note the filename.
+Close the file.  Move the old .ser file to the filename it used in ~/.pdfshow.
+Cross your fingers and Reopen the file..
 
 Remembering page number on restart: debugged and saves even for files with long name or non-UTF8 characters.
 
