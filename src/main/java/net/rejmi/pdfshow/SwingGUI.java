@@ -1269,6 +1269,9 @@ public class SwingGUI {
 	}
 
 	void closeFile(DocTab dt) {
+		if (settings.get(Setting.SAVE_ANNOTATIONS)) {
+			autoSaveAnnotations(dt);	// before the tab goes away
+		}
 		tabPane.remove(dt);
 		if (tabPane.getTabCount() == 0) {
 			splitPane.remove(2); // The right hand panel
