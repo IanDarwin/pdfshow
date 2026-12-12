@@ -147,8 +147,7 @@
 						<configuration>
 							<mainClass>net.rejmi.pdfshow.Main</mainClass>
 							<arguments>
-								<!-- Twice, so we can test tabbing easily -->
-								<argument>samples/SampleShow.pdf</argument>
+								<!-- One sample is enough (2 messes up testing of page memory) -->
 								<argument>samples/SampleShow.pdf</argument>
 							</arguments>
 						</configuration>
