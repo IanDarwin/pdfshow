@@ -415,7 +415,7 @@ public class SwingGUI {
 		editMenu.addSeparator();
 		JMenuItem settingsMI = MenuUtils.mkMenuItem(rb, "edit", "settings");
 		settingsMI.addActionListener(e -> {
-			SettingsWindow window = new SettingsWindow(SwingGUI.this);
+			SettingsWindow window = new SettingsWindow(controlFrame);
 			window.setVisible(true);
 		});
 		editMenu.add(settingsMI);
