@@ -63,6 +63,7 @@ public class SwingGUI {
 	static JFrame viewFrame;
 	private final JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
 	private final JTabbedPane tabPane = new DnDTabbedPane();
+	JMenuItem aboutMI;
 	JFrame bTimerFrame;
 	JLabel emptyViewScreenLabel = new JLabel("<html><b>PDFShow Display</b><br/>" +
 			"Open a file from the Control window to view.",
@@ -104,13 +105,10 @@ public class SwingGUI {
 
 		instance = this;
 
-		// For the benefit of macOS users; ignored on other OSes
-		System.setProperty("apple.laf.useScreenMenuBar", "true");
-
 		logger = Logger.getLogger("pdfshow.swingui");
 
-		// Configure for macOS if possible/applicable - before JFrame() -
-		// ignored on other platforms
+		// For the benefit of macOS users; ignored on other OSes
+		// Configure for macOS if possible/applicable - before JFrame().
 		System.setProperty("apple.laf.useScreenMenuBar", "true");
 		System.setProperty("com.apple.mrj.application.apple.menu.about.name",
 				SwingGUI.class.getSimpleName());
@@ -172,6 +170,9 @@ public class SwingGUI {
 		} catch (UnsupportedOperationException ex) {
 			JOptionPane.showMessageDialog(controlFrame, "Java Desktop unsupported, help &c may not work.");
 			// Leave it null; check before use
+		}
+		if (desktop != null) {
+			desktop.setAboutHandler(e -> aboutMI.doClick());
 		}
 
 		controlFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -483,15 +484,15 @@ public class SwingGUI {
 
 		final JMenu helpMenu = MenuUtils.mkMenu(rb, "help");
 		menuBar.add(helpMenu);
-		final JMenuItem aboutButton = MenuUtils.mkMenuItem(rb, "help", "about");
-		aboutButton.addActionListener(e->
+		aboutMI = MenuUtils.mkMenuItem(rb, "help", "about");
+		aboutMI.addActionListener(e->
 				JOptionPane.showMessageDialog(controlFrame,
 						String.format("PDFShow(tm) %s\n(c) 2021-2026 Ian Darwin\n%s\n",
 								programProps.getProperty(KEY_VERSION),
 								programProps.getProperty(KEY_HOME_URL)),
 						"About PDFShow(tm)",
 						JOptionPane.INFORMATION_MESSAGE));
-		helpMenu.add(aboutButton);
+		helpMenu.add(aboutMI);
 		final JMenuItem helpButton = MenuUtils.mkMenuItem(rb, "help", "help");
 		helpButton.addActionListener(e -> {
 			String url = programProps.getProperty(KEY_HOME_URL);
