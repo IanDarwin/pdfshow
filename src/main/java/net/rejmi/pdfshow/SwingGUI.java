@@ -592,26 +592,24 @@ public class SwingGUI {
 		if (Files.isDirectory(Path.of(myDir))) {
 			System.out.println("User's images dir = " + myDir);
 			IntStream.rangeClosed(1, 9)
-					.mapToObj(n ->
-							myDir + "/images/break-background" + n + ".png")
-					.filter(s -> Path.of(s).toFile().canRead())
-					.map(path -> new ImageIcon(path).getImage())
-					.forEach(all::add);
+				.mapToObj(n ->
+						myDir + "/images/break-background" + n + ".png")
+				.filter(s -> Path.of(s).toFile().canRead())
+				.map(path -> new ImageIcon(path).getImage())
+				.forEach(all::add);
 		}
-		List<Image> res = new ArrayList<>();
 		IntStream.rangeClosed(1,9)
 				.mapToObj(n->"/images/break-background"+n+".png")
 				.map(fn->getClass().getResource(fn))
 				.filter(Objects::nonNull)
-				.forEach(url -> {
-                     try {
-						Image image = ImageIO.read(url);
-						res.add(image);
-					} catch (IOException e) {
-						System.out.println("Image didn't load!");
-					}
-				});
-		all.addAll(res);
+				.map(url -> {
+                    try {
+                        return ImageIO.read(url);
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                })
+				.forEach(all::add);
 		System.out.println("Total BreakTimer Images = " + all.size());
 
 		// Now some GUI stuff
