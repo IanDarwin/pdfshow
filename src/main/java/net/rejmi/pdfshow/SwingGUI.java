@@ -13,7 +13,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import java.util.logging.Logger;
-import java.util.prefs.BackingStoreException;
 import java.util.stream.IntStream;
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -57,6 +56,8 @@ public class SwingGUI {
 	
 	/** All persistent user settings live here; do not cache them in fields */
 	final AppSettings settings = AppSettings.shared();
+	/** Last page viewed in each file, keyed by full path */
+	final PageMemory pageMemory = PageMemory.forApp(prefs);
 
 	// GUI Controls - defined here since referenced throughout
 	// N.B. All GUI initializations must be in Constructor, for macOS settings.
@@ -1083,17 +1084,13 @@ public class SwingGUI {
 		if (settings.get(Setting.SAVE_ANNOTATIONS)) {
 			saveAnnotations(true);
 		}
-		if (settings.get(Setting.SAVE_PAGE_NUMBERS)) {
-			for (int i = 0; i < tabPane.getTabCount(); i++) {
-				Object comp = tabPane.getComponent(i);
-				if (comp instanceof DocTab)
-					((DocTab)comp).close();
-			}
-			try {
-				prefs.flush();
-			} catch (BackingStoreException e) {
-				JOptionPane.showMessageDialog(controlFrame, "Failed to save some prefs: " + e);
-				// Nothing can be done, alas.
+		final boolean rememberPages = settings.get(Setting.SAVE_PAGE_NUMBERS);
+		for (int i = 0; i < tabPane.getTabCount(); i++) {
+			if (tabPane.getComponentAt(i) instanceof DocTab dt) {
+				if (rememberPages) {
+					pageMemory.put(dt.getFile(), dt.getPageNumber());
+				}
+				dt.close();
 			}
 		}
 		settings.close();	// writes any pending setting changes
@@ -1179,9 +1176,9 @@ public class SwingGUI {
 		currentTab = t;	// The change listener does this too, but not if t was already selected
 		tabPane.setTabComponentAt(index, new ClosableTabHeader(this::closeFile, tabPane, t));
 		int pageNum = settings.get(Setting.SAVE_PAGE_NUMBERS) ?
-				prefs.getInt("PAGE#" + file.getName(), -1)
+				pageMemory.get(file).orElse(0)
 				: 0;
-		moveToPage(pageNum == -1 ? 0 : pageNum);
+		moveToPage(pageNum);
 		syncPreviewer();	// moveToPage() does nothing if the page didn't change
 		t.repaint();
 	}
@@ -1200,7 +1197,7 @@ public class SwingGUI {
 			splitPane.add(emptyViewScreenLabel, JSplitPane.RIGHT);
 		}
 		if (settings.get(Setting.SAVE_PAGE_NUMBERS)) {
-			prefs.putInt("PAGE#" + dt.getName(), dt.getPageNumber());
+			pageMemory.put(dt.getFile(), dt.getPageNumber());
 		}
 		dt.close();
 	}

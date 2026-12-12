@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.logging.Logger;
-import java.util.prefs.Preferences;
 
 import javax.swing.JComponent;
 import javax.swing.JOptionPane;
@@ -269,7 +268,6 @@ class DocTab extends JPanel {
 
 	void close() {
 		try {
-			prefs.putInt("PAGE#" + getName(), getPageNumber());
 			if (doc != null)
 				doc.close();
 			doc = null;
