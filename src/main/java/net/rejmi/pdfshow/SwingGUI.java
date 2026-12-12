@@ -104,6 +104,9 @@ public class SwingGUI {
 
 		instance = this;
 
+		// For the benefit of macOS users; ignored on other OSes
+		System.setProperty("apple.laf.useScreenMenuBar", "true");
+
 		logger = Logger.getLogger("pdfshow.swingui");
 
 		// Configure for macOS if possible/applicable - before JFrame() -
