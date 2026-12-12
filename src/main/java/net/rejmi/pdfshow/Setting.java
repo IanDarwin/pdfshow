@@ -85,6 +85,7 @@ public final class Setting<T> {
 
 	public static final Setting<Boolean> SAVE_PAGE_NUMBERS = bool("save pagenums", true).label("memoryBox.label").group(Group.GLOBAL);
 	public static final Setting<Boolean> SAVE_ANNOTATIONS  = bool("save annotations", true).label("saveAnnoBox.label").group(Group.GLOBAL);
+	public static final Setting<Boolean> RESTORE_ANNOTATIONS = bool("restore_annotations", true).label("restoreAnnoBox.label").group(Group.GLOBAL);
 	public static final Setting<Boolean> ONE_SHOT_TOOLS    = bool("one_shot_draw_tools", true).label("oneShotBox.label").group(Group.QUICK);
 	public static final Setting<Boolean> FIT_PAGE          = bool("fitpage", true).label("fitPageBox.label").group(Group.GLOBAL).needsRestart();
 	public static final Setting<Integer> SLIDE_TIME        = integer("slide_time", 10, 1, 3600).label("slideDelayButton.label").group(Group.GLOBAL);
@@ -93,6 +94,6 @@ public final class Setting<T> {
 
 	/** Everything above, in UI order, for views that generate themselves from descriptors */
 	public static final java.util.List<Setting<?>> ALL = java.util.List.of(
-		SAVE_PAGE_NUMBERS, SAVE_ANNOTATIONS, ONE_SHOT_TOOLS, FIT_PAGE,
+		SAVE_PAGE_NUMBERS, SAVE_ANNOTATIONS, RESTORE_ANNOTATIONS, ONE_SHOT_TOOLS, FIT_PAGE,
 		SLIDE_TIME, LINE_THICKNESS, FILECHOOSER_DIR);
 }

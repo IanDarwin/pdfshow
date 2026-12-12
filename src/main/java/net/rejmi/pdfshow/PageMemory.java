@@ -113,6 +113,11 @@ public class PageMemory {
 	}
 
 	static String keyFor(File file) {
+		return "p_" + pathHash(file);
+	}
+
+	/** 16 hex digits of SHA-256 of the file's absolute, normalized path; stable across runs. */
+	static String pathHash(File file) {
 		String path;
 		try {
 			path = file.getAbsoluteFile().toPath().normalize().toString();
@@ -121,7 +126,7 @@ public class PageMemory {
 		}
 		try {
 			byte[] d = MessageDigest.getInstance("SHA-256").digest(path.getBytes(StandardCharsets.UTF_8));
-			return "p_" + HexFormat.of().formatHex(d, 0, 8);	// 16 hex digits
+			return HexFormat.of().formatHex(d, 0, 8);
 		} catch (NoSuchAlgorithmException e) {
 			throw new IllegalStateException(e);	// every JRE has SHA-256
 		}

@@ -51,6 +51,8 @@ class DocTab extends JPanel {
 	float scaleX, scaleY;
 	/** Our user's annotations for this doc, indexed by page#-1 to get list */
 	List<List<GObject>> addIns;
+	/** True once annotations were removed or the page structure changed since the last save/load */
+	boolean annotationsModified = false;
 	
 	/** Construct one Document Tab */
 	DocTab(File file) throws IOException {
@@ -164,6 +166,7 @@ class DocTab extends JPanel {
 		pageTree.insertAfter(newPage, curPage);
 		sbar.setMaximum(getPageCount() + 1);
 		addIns.add(pageNumber, new ArrayList<>());
+		annotationsModified = true;
 		gotoNext();
 	}
 	
@@ -176,6 +179,11 @@ class DocTab extends JPanel {
 		pageTree.remove(curPage);
 		sbar.setMaximum(getPageCount() + 1);
 		gotoPrev();
+	}
+
+	/** Call after annotations are saved or loaded */
+	void annotationsSaved() {
+		annotationsModified = false;
 	}
 
 	int addIn(GObject gobj) {
@@ -195,16 +203,20 @@ class DocTab extends JPanel {
 
 	void removeLastIn() {
 		List<GObject> l = getCurrentAddIns();
-		if (l != null && !l.isEmpty())
+		if (l != null && !l.isEmpty()) {
 			l.removeLast();
+			annotationsModified = true;
+		}
 	}
 
 	void removeIn(int ix) {
 		getCurrentAddIns().remove(ix);
+		annotationsModified = true;
 	}
 
 	void deleteAll() {
 		getCurrentAddIns().clear();
+		annotationsModified = true;
 		repaint();
 	}
 
@@ -212,6 +224,7 @@ class DocTab extends JPanel {
 		for (GObject obj : getCurrentAddIns()) {
 			if (obj.isSelected) {
 				getCurrentAddIns().remove(obj);
+				annotationsModified = true;
 				repaint();
 				break;
 			}

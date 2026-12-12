@@ -57,6 +57,7 @@ public class SettingsWindow extends JFrame {
 		// Show current values from the settings store
 		final AppSettings settings = AppSettings.shared();
 		saveAnnotationsCheck.setSelected(settings.get(Setting.SAVE_ANNOTATIONS));
+		restoreAnnotationsCheck.setSelected(settings.get(Setting.RESTORE_ANNOTATIONS));
 		reopenLastPageCheck.setSelected(settings.get(Setting.SAVE_PAGE_NUMBERS));
 		aspectFittingCheck.setSelected(settings.get(Setting.FIT_PAGE));
 		slideShowInterval.setText(Integer.toString(settings.get(Setting.SLIDE_TIME)));
@@ -103,7 +104,7 @@ public class SettingsWindow extends JFrame {
 		);
 
 		restoreAnnotationsCheck.addActionListener(e ->
-				System.out.println("Restore annotations on open: " + restoreAnnotationsCheck.isSelected())
+				settings.set(Setting.RESTORE_ANNOTATIONS, restoreAnnotationsCheck.isSelected())
 		);
 
 		reopenLastPageCheck.addActionListener(e ->

@@ -5,8 +5,10 @@ import java.awt.event.*;
 import java.io.*;
 import java.net.URI;
 import java.net.URL;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -36,8 +38,6 @@ public class SwingGUI {
 	public static final int CTRL_SIZE = 800;
 	public static final int FULL_WIDTH = 1024;
 	public static final String MENU_SLIDESHOW = "slideshow";
-	public static final String ANNOTATIONS_SAVE_FILE = "annotations-";
-	public static final String ANNOTATIONS_SAVE_EXT = ".ser";
 	static Logger logger;
 	
 	static SwingGUI instance;
@@ -392,7 +392,7 @@ public class SwingGUI {
 		miSaveAnnos.addActionListener(e -> saveAnnotations(false));
 		fileMenu.add(miSaveAnnos);
 		JMenuItem miLoadAnnos = MenuUtils.mkMenuItem(rb, "file", "load_annos");
-		miLoadAnnos.addActionListener(e -> loadAnnotations());
+		miLoadAnnos.addActionListener(e -> loadAnnotations(false));
 		fileMenu.add(miLoadAnnos);
 		JMenuItem miClose = MenuUtils.mkMenuItem(rb, "file", "close");
 		miClose.addActionListener(e -> {
@@ -428,7 +428,7 @@ public class SwingGUI {
 				return;
 			currentTab.insertNewPage();
 			if (settings.get(Setting.SAVE_ANNOTATIONS)) {
-				saveAnnotations(true);
+				autoSaveAnnotations(currentTab);
 			}
 		});
 		editMenu.add(newPageMI);
@@ -567,63 +567,131 @@ public class SwingGUI {
 		}
 	}
 
-	private void saveAnnotations(boolean silent) {
-		if (currentTab == null)
-			return;
+	/** Where a tab's annotations are kept: ~/.pdfshow/annotations, keyed by the PDF's full path */
+	private static Path annotationPath(DocTab tab) {
+		return AnnotationFiles.pathFor(tab.getFile());
+	}
+
+	private static int countAnnotations(DocTab tab) {
 		int count = 0;
-		String fileName = ANNOTATIONS_SAVE_FILE + 
-			currentTab.getName().replaceAll("[./]","_") + ANNOTATIONS_SAVE_EXT;
-		try (ObjectOutputStream os =
-					 new ObjectOutputStream(
-							 Files.newOutputStream(Path.of(fileName)))) {
-            for (List<GObject> gobjs : currentTab.addIns) {
-                os.writeObject(gobjs);
-				count += gobjs.size();
-            }
-			if (!silent) {
-				JOptionPane.showMessageDialog(viewFrame,
-						"Saved " + count + " annotations to " + fileName);
-			}
-        } catch (IOException ex){
-			JOptionPane.showMessageDialog(viewFrame, "Write to " + fileName + " failed: " + ex);
+		for (List<GObject> gobjs : tab.addIns) {
+			count += gobjs.size();
+		}
+		return count;
+	}
+
+	/** Save the current tab's annotations; the "Save Annotations" menu item. */
+	private void saveAnnotations(boolean silent) {
+		if (currentTab != null) {
+			saveAnnotations(currentTab, silent);
 		}
 	}
 
+	/**
+	 * Save one tab's annotations, one List per page, written to a temporary file and
+	 * then moved into place so a failure never destroys the previous save.
+	 * @return true if saved
+	 */
+	private boolean saveAnnotations(DocTab tab, boolean silent) {
+		final Path target = annotationPath(tab);
+		final Path temp = target.resolveSibling(target.getFileName() + ".tmp");
+		final int count = countAnnotations(tab);
+		try {
+			Files.createDirectories(target.getParent());
+			try (ObjectOutputStream os = new ObjectOutputStream(Files.newOutputStream(temp))) {
+				for (List<GObject> gobjs : tab.addIns) {
+					os.writeObject(gobjs);
+				}
+			}
+			try {
+				Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+			} catch (AtomicMoveNotSupportedException e) {
+				Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+			}
+			tab.annotationsSaved();
+			logger.info("Saved %d annotations on %d pages to %s".formatted(count, tab.addIns.size(), target));
+			if (!silent) {
+				JOptionPane.showMessageDialog(viewFrame,
+						"Saved " + count + " annotations to " + target);
+			}
+			return true;
+		} catch (IOException ex) {
+			logger.warning("Saving annotations to " + target + " failed: " + ex);
+			JOptionPane.showMessageDialog(viewFrame, "Write to " + target + " failed: " + ex);
+			return false;
+		}
+	}
+
+	/**
+	 * Automatic save (on exit, after inserting a page). Skipped when the tab has no
+	 * annotations and none were ever removed, so an empty tab can't overwrite a good file.
+	 */
+	private void autoSaveAnnotations(DocTab tab) {
+		if (countAnnotations(tab) > 0 || tab.annotationsModified) {
+			saveAnnotations(tab, true);
+		}
+	}
+
+	/** The "Restore Annotations" menu item */
 	void loadAnnotations(boolean silent) {
 		if (currentTab == null)
 			return;
-		if (!silent) {
+		loadAnnotations(currentTab, silent);
+	}
+
+	/**
+	 * Replace a tab's annotations with the saved ones. Nothing in memory is touched
+	 * unless the whole file was read successfully.
+	 * @param silent true when restoring automatically: no confirmation, no message if
+	 * there is simply nothing saved yet.
+	 */
+	private void loadAnnotations(DocTab tab, boolean silent) {
+		final Path source = annotationPath(tab);
+		if (!Files.isRegularFile(source)) {
+			if (!silent) {
+				JOptionPane.showMessageDialog(viewFrame, "No saved annotations found at " + source);
+			}
+			return;
+		}
+		if (!silent && countAnnotations(tab) > 0) {
 			int ret = JOptionPane.showConfirmDialog(controlFrame,
 					"This will replace ALL annotations currently in the file", "Replace?", JOptionPane.YES_NO_OPTION);
-			if (ret != JOptionPane.OK_OPTION) {
+			if (ret != JOptionPane.YES_OPTION) {
 				return;
 			}
 		}
-		currentTab.addIns.forEach(List::clear);
-		int count = 0;
-		String fileName = ANNOTATIONS_SAVE_FILE + 
-			currentTab.getName().replaceAll("[./]","_") + ANNOTATIONS_SAVE_EXT;
-		try (ObjectInputStream ois =
-					 new ObjectInputStream(
-							 Files.newInputStream(Path.of(fileName)))) {
-			for (List<GObject> gobjs : currentTab.addIns) {
-				Object obj = ois.readObject();
-				var list = (Collection<GObject>) obj;
-				count += list.size();
-				gobjs.addAll(list);
+		final List<List<GObject>> saved = new ArrayList<>();
+		try (ObjectInputStream ois = new ObjectInputStream(Files.newInputStream(source))) {
+			while (true) {
+				@SuppressWarnings("unchecked")
+				var page = (Collection<GObject>) ois.readObject();
+				saved.add(new ArrayList<>(page));
 			}
-			currentTab.repaint();
-			if (!silent) {
-				JOptionPane.showMessageDialog(viewFrame,
-					"Loaded " + count + " annotations from " + fileName);
 		} catch (EOFException eof) {
-			JOptionPane.showMessageDialog(viewFrame, "All done.");
-		} catch (IOException ex){
-			JOptionPane.showMessageDialog(viewFrame, "Load from " + fileName + " failed: " + ex);
-		} catch (ClassNotFoundException e) {
-            throw new RuntimeException(e);
-        }
-    }
+			// normal end of file
+		} catch (IOException | ClassNotFoundException | ClassCastException ex) {
+			logger.warning("Loading annotations from " + source + " failed: " + ex);
+			JOptionPane.showMessageDialog(viewFrame, "Load from " + source + " failed: " + ex);
+			return;
+		}
+		int count = 0;
+		for (int i = 0; i < tab.addIns.size(); i++) {
+			List<GObject> dest = tab.addIns.get(i);
+			dest.clear();
+			if (i < saved.size()) {
+				dest.addAll(saved.get(i));
+				count += saved.get(i).size();
+			}
+		}
+		tab.annotationsSaved();	// memory now matches the file
+		tab.repaint();
+		logger.info("Loaded %d annotations (%d pages in file, %d in document) from %s"
+				.formatted(count, saved.size(), tab.addIns.size(), source));
+		if (!silent) {
+			JOptionPane.showMessageDialog(viewFrame,
+				"Loaded " + count + " annotations from " + source);
+		}
+	}
 
 	//
 	// BREAK TIMER STUFF
@@ -1085,7 +1153,11 @@ public class SwingGUI {
 	 */
 	private void checkAndQuit() {
 		if (settings.get(Setting.SAVE_ANNOTATIONS)) {
-			saveAnnotations(true);
+			for (int i = 0; i < tabPane.getTabCount(); i++) {
+				if (tabPane.getComponentAt(i) instanceof DocTab dt) {
+					autoSaveAnnotations(dt);
+				}
+			}
 		}
 		final boolean rememberPages = settings.get(Setting.SAVE_PAGE_NUMBERS);
 		for (int i = 0; i < tabPane.getTabCount(); i++) {
@@ -1182,6 +1254,9 @@ public class SwingGUI {
 				pageMemory.get(file).orElse(0)
 				: 0;
 		moveToPage(pageNum);
+		if (settings.get(Setting.RESTORE_ANNOTATIONS)) {
+			loadAnnotations(t, true);
+		}
 		syncPreviewer();	// moveToPage() does nothing if the page didn't change
 		t.repaint();
 	}
