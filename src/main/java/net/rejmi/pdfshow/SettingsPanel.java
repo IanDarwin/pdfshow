@@ -16,8 +16,6 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.*;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 
 import com.darwinsys.swingui.FontChooser;
 import com.darwinsys.swingui.I18N;
@@ -60,7 +58,12 @@ public class SettingsPanel extends JPanel {
 
 					case INTEGER: // USED FOR LINE WIDTH and Slide Interval
 						JButton lineWidthButton = I18N.mkButton(rb, name);
-						lineWidthButton.addActionListener(e -> showIntSliderDialog(label, mHandler));
+						final int[] current = { (Integer) value };	// tracks later changes made via the dialog
+						lineWidthButton.addActionListener(e ->
+							showIntSliderDialog(label, current[0], n -> {
+								current[0] = (Integer) n;
+								mHandler.accept(n);
+							}));
 						add(lineWidthButton);
 						break;
 					case BOOLEAN:
@@ -107,37 +110,31 @@ public class SettingsPanel extends JPanel {
 	// LINE THICKNESS INTERACTION
 
 	final static int PV_WIDTH = 200, PV_HEIGHT = 35;
-	final static int DEFAULT_THICKNESS = 3;
-
-	int lineThickness = DEFAULT_THICKNESS;
 
 	/** Popup dialog for numerical line thickness.
 	 * Could be reused for any other int number with
 	 * a bit of work to generalize.
+	 * @param initial The value to start the slider at
 	 */
-	public void showIntSliderDialog(String label, Consumer<Object> mHandler) {
+	public void showIntSliderDialog(String label, int initial, Consumer<Object> mHandler) {
+		final JSlider slider = new JSlider(JSlider.HORIZONTAL, 1, 10, Math.max(1, Math.min(10, initial)));
 		JComponent preview = new JComponent() {
 			public Dimension getPreferredSize(){
 				return new Dimension(PV_WIDTH, PV_HEIGHT);
 			}
 			public void paintComponent(Graphics g) {
-				((Graphics2D)g).setStroke(new BasicStroke(lineThickness));
+				((Graphics2D)g).setStroke(new BasicStroke(slider.getValue()));
 				g.drawLine(0, PV_HEIGHT/2, PV_WIDTH, PV_HEIGHT/2);
 			}
 		};
 
-		JSlider slider = new JSlider(JSlider.HORIZONTAL, 1, 10, lineThickness);
 		slider.setMajorTickSpacing(1);
 		slider.setPaintTicks(true);
 		slider.setPaintLabels(true);
-		slider.addChangeListener(new ChangeListener() {
-			@Override
-			public void stateChanged(ChangeEvent e) {
-				lineThickness = slider.getValue();
-				if (Main.debug)
-					System.out.println("Int setting now " + lineThickness);
-				preview.repaint();
-			}
+		slider.addChangeListener(e -> {
+			if (Main.debug)
+				System.out.println("Int setting now " + slider.getValue());
+			preview.repaint();
 		});
 
 		JPanel panel = new JPanel(new BorderLayout());
@@ -149,9 +146,7 @@ public class SettingsPanel extends JPanel {
 				panel, label, JOptionPane.OK_CANCEL_OPTION);
 
 		if (result == JOptionPane.OK_OPTION) {
-			int lineThickness = slider.getValue();
-			System.out.println("Line thickness selected: " + lineThickness);
-			mHandler.accept(lineThickness);
+			mHandler.accept(slider.getValue());
 		}
 	}
 }

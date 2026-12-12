@@ -55,10 +55,8 @@ public class SwingGUI {
 	final static String EMAIL_TEMPLATE = "mailto:%s?subject=PdfShow Feedback";
 	final static Dimension SQUARE = new Dimension(24, 24);
 	
-	boolean savePageNumbers = prefs.getBoolean(KEY_SAVE_PAGENUMS, true);
-	boolean jumpBack = prefs.getBoolean(KEY_JUMP_BACK, true);
-	boolean oneShotDrawTools = prefs.getBoolean(KEY_ONESHOT, true);
-	boolean saveAnnos = prefs.getBoolean(KEY_SAVE_ANNOS, true);
+	/** All persistent user settings live here; do not cache them in fields */
+	final AppSettings settings = AppSettings.shared();
 
 	// GUI Controls - defined here since referenced throughout
 	JFrame controlFrame;
@@ -95,7 +93,6 @@ public class SwingGUI {
 
 	// For slide show
     ExecutorService pool = Executors.newSingleThreadExecutor();
-    int slideTime = 10;
     boolean slideshowDone = false;
 
 	private MonitorMode monitorMode = MonitorMode.SINGLE;
@@ -270,11 +267,16 @@ public class SwingGUI {
 		sidePanel.add(new ColorPanel(GObject::setLineColor));
 
         // LOCAL SETTINGS
+		GObject.setLineThickness(settings.get(Setting.LINE_THICKNESS));
 		sidePanel.add(new SettingsPanel(
 				controlFrame,
 				new SettingHandler("fontButton", SettingType.FONT, "Font", GObject.getFont(), GObject::setFont),
-				new SettingHandler("lineWidthButton", SettingType.INTEGER, "Line Thickness", GObject.getLineThickness(), GObject::setLineThickness),
-				new SettingHandler("jumpbackBox.label", SettingType.BOOLEAN, "", jumpBack, this::setJumpBack)
+				new SettingHandler("lineWidthButton", SettingType.INTEGER, "Line Thickness", GObject.getLineThickness(), v -> {
+					GObject.setLineThickness(v);
+					settings.set(Setting.LINE_THICKNESS, (Integer) v);
+				}),
+				new SettingHandler("oneShotBox.label", SettingType.BOOLEAN, "", settings.get(Setting.ONE_SHOT_TOOLS),
+					v -> settings.set(Setting.ONE_SHOT_TOOLS, (Boolean) v))
 				));
 
 		splitPane.add(sidePanel, JSplitPane.LEFT);
@@ -384,7 +386,7 @@ public class SwingGUI {
 			if (currentTab == null)
 				return;
 			currentTab.insertNewPage();
-			if (saveAnnos) {
+			if (settings.get(Setting.SAVE_ANNOTATIONS)) {
 				saveAnnotations(true);
 			}
 		});
@@ -788,28 +790,6 @@ public class SwingGUI {
 		return toolBox;
 	}
 
-	/** Adjusts the slide show time interval */
-	void setSlideTime(Object n) {
-	    slideTime = (int) n;
-    }
-
-	/** Controls saving page numbers when closing file / exiting app */
-	void setSavePageNumbers(Object b) {
-		prefs.putBoolean(KEY_SAVE_PAGENUMS, (boolean)b);
-		savePageNumbers = (boolean) b;
-	}
-
-	void setSaveAnnos(Object b) {
-		prefs.putBoolean(KEY_SAVE_ANNOS, (boolean)b);
-		saveAnnos = (boolean) b;
-	}
-
-	/** Controls whether we "jump back" to Select mode after each text or draw op */
-	void setJumpBack(Object b) {
-		prefs.putBoolean(KEY_JUMP_BACK, (boolean)b);
-		jumpBack = (boolean) b;
-	}
-
 	/** Runs a show "across tabs" */
 	ActionListener slideshowAcrossTabsAction = e -> {
         slideshowDone = false;
@@ -822,7 +802,7 @@ public class SwingGUI {
             int n = tabPane.getSelectedIndex();
             while (!slideshowDone) {
                 try {
-                    Thread.sleep(slideTime * 1000L);
+                    Thread.sleep(settings.get(Setting.SLIDE_TIME) * 1000L);
                 } catch (InterruptedException ex) {
                     slideshowDone = true;
                     return;
@@ -854,7 +834,7 @@ public class SwingGUI {
                     return;
                 }
                 try {
-                    Thread.sleep(slideTime * 1000L);
+                    Thread.sleep(settings.get(Setting.SLIDE_TIME) * 1000L);
                 } catch (InterruptedException ex) {
                     slideshowDone = true;
                     return;
@@ -994,7 +974,7 @@ public class SwingGUI {
 	};
 
 	void returnToViewState() {
-		if (jumpBack)
+		if (settings.get(Setting.ONE_SHOT_TOOLS))
 			SwingGUI.gotoState(viewState);
 	}
 
@@ -1060,10 +1040,10 @@ public class SwingGUI {
 	 * Should be the only place we exit from.
 	 */
 	private void checkAndQuit() {
-		if (saveAnnos) {
+		if (settings.get(Setting.SAVE_ANNOTATIONS)) {
 			saveAnnotations(true);
 		}
-		if (savePageNumbers) {
+		if (settings.get(Setting.SAVE_PAGE_NUMBERS)) {
 			for (int i = 0; i < tabPane.getTabCount(); i++) {
 				Object comp = tabPane.getComponent(i);
 				if (comp instanceof DocTab)
@@ -1076,12 +1056,14 @@ public class SwingGUI {
 				// Nothing can be done, alas.
 			}
 		}
+		settings.close();	// writes any pending setting changes
 		// XXX Once we add saving, check for unsaved changes
 		System.exit(0);
 	}
 
 	private File chooseFile() {
-		String prevDir = prefs.get(KEY_FILECHOOSER_DIR, null);
+		String prevDir = settings.get(Setting.FILECHOOSER_DIR);
+		if (prevDir.isEmpty()) prevDir = null;
 		logger.fine("SwingGUI.chooseFile(): prevDir = " + prevDir);
 		String dir = prevDir != null ? prevDir :
 				System.getProperty("user.home");
@@ -1113,13 +1095,7 @@ public class SwingGUI {
 		final File selectedFile = fc.getSelectedFile();
 		if (selectedFile != null) {
 			logger.fine("SwingGUI.chooseFile(): put: " + selectedFile.getParent());
-			prefs.put(KEY_FILECHOOSER_DIR, selectedFile.getParent());
-			try {
-				prefs.flush();
-			} catch (BackingStoreException e) {
-				JOptionPane.showMessageDialog(controlFrame, "Failed to save prefs: " + e);
-				e.printStackTrace();
-			}
+			settings.set(Setting.FILECHOOSER_DIR, selectedFile.getParent());
 		}
 		return selectedFile;
 	}
@@ -1162,7 +1138,7 @@ public class SwingGUI {
 		tabPane.setSelectedIndex(index);
 		currentTab = t;	// The change listener does this too, but not if t was already selected
 		tabPane.setTabComponentAt(index, new ClosableTabHeader(this::closeFile, tabPane, t));
-		int pageNum = savePageNumbers ?
+		int pageNum = settings.get(Setting.SAVE_PAGE_NUMBERS) ?
 				prefs.getInt("PAGE#" + file.getName(), -1)
 				: 0;
 		moveToPage(pageNum == -1 ? 0 : pageNum);
@@ -1183,7 +1159,7 @@ public class SwingGUI {
 			splitPane.remove(2); // The right hand panel
 			splitPane.add(emptyViewScreenLabel, JSplitPane.RIGHT);
 		}
-		if (savePageNumbers) {
+		if (settings.get(Setting.SAVE_PAGE_NUMBERS)) {
 			prefs.putInt("PAGE#" + dt.getName(), dt.getPageNumber());
 		}
 		dt.close();

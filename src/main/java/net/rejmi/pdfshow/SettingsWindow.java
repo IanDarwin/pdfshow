@@ -6,7 +6,6 @@ import javax.swing.border.TitledBorder;
 import java.awt.*;
 
 import static net.rejmi.pdfshow.Constants.*;
-import static net.rejmi.pdfshow.Main.prefs;
 
 /** Initial sketch of a Settings window.
  * The "Settings" in the left toolbar is for things you might change often;
@@ -55,9 +54,12 @@ public class SettingsWindow extends JFrame {
         aspectFittingCheck = new JCheckBox();
 		slideShowInterval = new JTextField(5);
 
-		// Get defaults for settings from shared preferences.
-		// XXX Do the ones that have been set up.
-		aspectFittingCheck.setSelected(AppSettings.shared().get(Setting.FIT_PAGE));
+		// Show current values from the settings store
+		final AppSettings settings = AppSettings.shared();
+		saveAnnotationsCheck.setSelected(settings.get(Setting.SAVE_ANNOTATIONS));
+		reopenLastPageCheck.setSelected(settings.get(Setting.SAVE_PAGE_NUMBERS));
+		aspectFittingCheck.setSelected(settings.get(Setting.FIT_PAGE));
+		slideShowInterval.setText(Integer.toString(settings.get(Setting.SLIDE_TIME)));
 
         int row = 0;
         addSettingRow(formPanel, gbc, row++, "Save annotations on exit?", saveAnnotationsCheck);
@@ -75,18 +77,32 @@ public class SettingsWindow extends JFrame {
 
         // ActionListeners for settings
 
-		slideShowInterval.addActionListener(e -> {
+		// Apply on Enter (complaining if bad) and when focus leaves (quietly reverting if bad)
+		java.util.function.Consumer<Boolean> applySlideTime = complain -> {
 			var text = slideShowInterval.getText().trim();
 			try {
 				int n = Integer.parseInt(text);
-				parent.setSlideTime(n);
+				if (!Setting.SLIDE_TIME.isValid(n)) {
+					throw new NumberFormatException("out of range");
+				}
+				settings.set(Setting.SLIDE_TIME, n);
 			} catch (NumberFormatException ex) {
-				JOptionPane.showMessageDialog(null, "Not a valid number: " + text);
+				if (complain) {
+					JOptionPane.showMessageDialog(this,
+						"Slide show interval must be a whole number of seconds, 1 to 3600: " + text);
+				}
+				slideShowInterval.setText(Integer.toString(settings.get(Setting.SLIDE_TIME)));
+			}
+		};
+		slideShowInterval.addActionListener(e -> applySlideTime.accept(true));
+		slideShowInterval.addFocusListener(new java.awt.event.FocusAdapter() {
+			@Override public void focusLost(java.awt.event.FocusEvent e) {
+				applySlideTime.accept(false);
 			}
 		});
 
         saveAnnotationsCheck.addActionListener(e ->
-                parent.setSaveAnnos(saveAnnotationsCheck.isSelected())
+                settings.set(Setting.SAVE_ANNOTATIONS, saveAnnotationsCheck.isSelected())
         );
 
         restoreAnnotationsCheck.addActionListener(e ->
@@ -94,11 +110,11 @@ public class SettingsWindow extends JFrame {
         );
 
         reopenLastPageCheck.addActionListener(e ->
-                parent.setSavePageNumbers(reopenLastPageCheck.isSelected())
+                settings.set(Setting.SAVE_PAGE_NUMBERS, reopenLastPageCheck.isSelected())
         );
 
         aspectFittingCheck.addActionListener(e ->
-				AppSettings.shared().set(Setting.FIT_PAGE, aspectFittingCheck.isSelected())
+				settings.set(Setting.FIT_PAGE, aspectFittingCheck.isSelected())
         );
 
         contentPane.add(formPanel, BorderLayout.CENTER);

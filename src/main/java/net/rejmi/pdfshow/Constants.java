@@ -10,13 +10,6 @@ public class Constants {
 			KEY_HOME_URL = "home_url",
 			KEY_VERSION = "version";
 
-	// For Prefs
-	final static String
-			KEY_SAVE_PAGENUMS = "save pagenums",
-			KEY_SAVE_ANNOS = "save annotations",
-			KEY_JUMP_BACK = "jump back",
-			KEY_ONESHOT = "one_shot_draw_tools",
-			KEY_FILECHOOSER_DIR = "file_chooser_dir",
-			KEY_FIT_PAGE = "fitpage";
+	// Preference keys now live in Setting.java
 
 }
