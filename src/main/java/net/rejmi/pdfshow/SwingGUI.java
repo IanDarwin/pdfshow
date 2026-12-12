@@ -64,6 +64,7 @@ public class SwingGUI {
 	private final JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
 	private final JTabbedPane tabPane = new DnDTabbedPane();
 	JMenuItem aboutMI;
+	JMenuItem settingsMI;
 	JFrame bTimerFrame;
 	JLabel emptyViewScreenLabel = new JLabel("<html><b>PDFShow Display</b><br/>" +
 			"Open a file from the Control window to view.",
@@ -111,7 +112,7 @@ public class SwingGUI {
 		// Configure for macOS if possible/applicable - before JFrame().
 		System.setProperty("apple.laf.useScreenMenuBar", "true");
 		System.setProperty("com.apple.mrj.application.apple.menu.about.name",
-				SwingGUI.class.getSimpleName());
+				"PDFShow");
 
 		// Do not reference controlFrame or viewFrame before this call!
 		pickAScreenOrTwo();
@@ -173,6 +174,7 @@ public class SwingGUI {
 		}
 		if (desktop != null) {
 			desktop.setAboutHandler(e -> aboutMI.doClick());
+			desktop.setPreferencesHandler(e -> settingsMI.doClick());
 		}
 
 		controlFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -417,7 +419,7 @@ public class SwingGUI {
 		});
 		editMenu.add(miFind);
 		editMenu.addSeparator();
-		JMenuItem settingsMI = MenuUtils.mkMenuItem(rb, "edit", "settings");
+		settingsMI = MenuUtils.mkMenuItem(rb, "edit", "settings");
 		settingsMI.addActionListener(e -> {
 			SettingsWindow window = new SettingsWindow(controlFrame);
 			window.setVisible(true);
