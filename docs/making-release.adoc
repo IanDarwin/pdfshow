@@ -25,6 +25,16 @@ Test the **** out of it!
 *** Drag the just-created installer into the drag area
 *** Click Create or Update Release
 
+Your release should wind up with the following files:
+
+* .deb
+* .dmg
+* .msi
+* .rpm
+* -with-dependencies.jar
+* .tar.gz (provided by github when creating the release)
+* .zip (provided by github when creating the release)
+
 For Winget:
 
 After making the MSI installer:
