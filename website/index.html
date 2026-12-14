@@ -452,12 +452,12 @@ only used for notification of new releases (or major bugs, if any get into produ
 </div>
 <div class="paragraph">
 <p><code>PdfShow</code> is a simple Java-based PDF viewer specifically for running slide shows.
-If you want to pre-draw fancy diagrams, and save them for re-use each time you present your
-slide deck, this is not for you;
-use Adobe Reader DC, PDF Annotator, or some other fancier tool.
-And if your presentation skills depend on blurry transitions or zippy little animations,
+If your presentation skills depend on blurry transitions or zippy little animations,
 just run your show in KeyNote, LibreOffice or PowerPoint.
-However, if you like to scribble all over the slides in your PDF slide deck each time you run your course,
+But if you want to pre-draw simple diagrams on top of a PDF slide deck,
+and save them for re-use each time you present your
+slide deck, this may be for you.
+And, if you like to scribble all over the slides in your PDF slide deck each time you run your course,
 to make the slides come alive, then <code>PdfShow</code> may be right for you.</p>
 </div>
 <div class="paragraph">
@@ -543,7 +543,7 @@ pick the <code>pdfshow</code>-x.x.x-with-dependencies.jar.</p>
 <div class="ulist">
 <ul>
 <li>
-<p>the <code>pdfshow</code>-x.x.x.dmg file for macOS;</p>
+<p>the <code>pdfshow</code>-x.x.x.dmg file for macOS(*);</p>
 </li>
 <li>
 <p>the <code>pdfshow</code>-x.x.x.msi for MS-Windows;</p>
@@ -554,6 +554,9 @@ and <code>.deb</code> for Debian, Ubuntu, etc.</p>
 </li>
 </ul>
 </div>
+<div class="paragraph">
+<p>\* Only built for macOS with Arm64 ("Apple Silicon"), not for macOS with amd64. Build from source.</p>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -561,13 +564,6 @@ and <code>.deb</code> for Debian, Ubuntu, etc.</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p>On most systems you can start the program from the GUI, or from the command line if you prefer.</p>
-</div>
-<div class="paragraph">
-<p>This program is intended for slide shows, which are almost always in "landscape mode"
-(oriented like a laptop or computer monitor, not upright like a smartphone).
-Slide decks will be scaled to fit your monitor. Book-style documents
-(portrait mode documents) will appear unusually wide, though still readable.
-There is a code issue (<a href="https://github.com/IanDarwin/pdfshow/issues/7">Issue#7</a>) that will improve the scaling.</p>
 </div>
 <div class="paragraph">
 <p>Like most GUI tools, you can open a file several ways:</p>
@@ -588,6 +584,14 @@ There is a code issue (<a href="https://github.com/IanDarwin/pdfshow/issues/7">I
 <div class="paragraph">
 <p>You can have multiple files open, using the tab selector at the top.
 As expected, you can drag tabs to change their order in the tabbed pane.</p>
+</div>
+<div class="paragraph">
+<p>This program is intended for slide shows, which are almost always in "landscape mode"
+(oriented like a laptop or computer monitor, not upright like a smartphone).
+Slide decks will be scaled to fit your monitor, but preserving their aspect ratios.
+Book-style documents (portrait mode documents) will take up a portion of the screen.
+If you want things scaled to force-fit them to use most of the screen,
+open the Settings window and turn off the <code>Keep Page Aspect Ratio</code> setting.</p>
 </div>
 <div class="sect2">
 <h3 id="_navigation">Navigation</h3>
@@ -638,7 +642,7 @@ of the tool box.</p>
 <p>There are multiple draw tool icons in the toolbox:
 Text, highlight, line, polyline, circle/oval, and rectangle.
 There is a setting at the bottom of the toolbox to set if
-these (except highlight) are "sticky, that is,
+these (except highlight) are "sticky", that is,
 you stay in that mode until you click a different one, or non-sticky, that is,
 you draw once and the program reverts to "selection" mode.</p>
 </div>
@@ -817,7 +821,7 @@ it will resume where you left off. This behaviour is true by default.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-13 09:30:36 -0500
+Last updated 2026-12-13 19:31:06 -0500
 </div>
 </div>
 </body>
