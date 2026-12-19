@@ -1056,26 +1056,33 @@ public class SwingGUI {
 		public void keyPressed(KeyEvent e) {
 			System.out.println("keyPressed: " + e.getKeyChar());
 			switch (e.getKeyChar()) {
-				case 's', 'v':
-					gotoState(viewState);
-					break;
-				case 't':
-					gotoState(textDrawState);
-					break;
-				case 'm':
-					gotoState(markingState);
+				// Keep in alphabetical order
+				case 'a':
+					gotoState(arrowDrawState);
 					break;
 				case 'l':
 					gotoState(lineDrawState);
 					break;
-				case 'w':
-					gotoState(polyLineDrawState);
+				case 'm':
+					gotoState(markingState);
 					break;
 				case 'o':
 					gotoState(ovalState);
 					break;
 				case 'r':
 					gotoState(rectangleState);
+					break;
+				case 's', 'v':
+					gotoState(viewState);
+					break;
+				case 't':
+					gotoState(textDrawState);
+					break;
+				case 'w':
+					gotoState(polyLineDrawState);
+					break;
+				case 'x':
+					gotoState(textSelectionState);
 					break;
                 default:
 					if (Main.debug) {

@@ -1,7 +1,7 @@
 = PdfShow: The Simple PDF Presentation Tool
 :author: Ian Darwin
 
-Note: Please sign up for the very-low-volume
+Note: Please sign up for the _very-low-volume_
 link:mailto:pdfshow-announce+subscribe@darwinsys.com[PDFShow Announcements List]:
 only used for notification of new releases (or major bugs, if any get into production).
 
@@ -62,23 +62,25 @@ pick the `pdfshow`-x.x.x-with-dependencies.jar.
 
 For a full installer (which installs a compatible version of Java along with the app), use:
 
-* the `pdfshow`-x.x.x.dmg file for macOS(*);
-* the `pdfshow`-x.x.x.msi for MS-Windows;
+* the `PDFShow`-x.x.x.dmg file for macOS(*);
+* the `PDFshow`-x.x.x.msi for MS-Windows;
 * the `pdfshow`-x.x.x.rpm for dnf/yum/RPM-based Linux Systems (RHEL, Rocky, Fedora, etc)
 and `.deb` for Debian, Ubuntu, etc.
 
-\* Only built for macOS with Arm64 ("Apple Silicon"), not for macOS with amd64. Build from source.
+Note: Apple installers are built for macOS with Arm64 ("Apple Silicon"), not for macOS with amd64.
+Apple Intel users will need to use the jar-with-dependencies or else build from source.
 
 [[using_pdfshow]]
 == Using PdfShow
 
-On most systems you can start the program from the GUI, or from the command line if you prefer.
+On most systems you can start the program from the GUI, or from the command line, as you prefer.
 
 Like most GUI tools, you can open a file several ways:
 
 * By passing it on the command line (`pdfshow my-great-preso.pdf`),
 * Via the `File->Open` menu,
-* Or via `CTRL`/`CMD`-O.
+* Via `CTRL`/`CMD`-O,
+* On subsequent invocations, from the `File->Recent Items` menu.
 
 You can have multiple files open, using the tab selector at the top.
 As expected, you can drag tabs to change their order in the tabbed pane.
@@ -86,9 +88,13 @@ As expected, you can drag tabs to change their order in the tabbed pane.
 This program is intended for slide shows, which are almost always in "landscape mode"
 (oriented like a laptop or computer monitor, not upright like a smartphone).
 Slide decks will be scaled to fit your monitor, but preserving their aspect ratios.
-Book-style documents (portrait mode documents) will take up a portion of the screen.
+Book-style documents (manuals, most portrait mode documents) will take up a portion of the screen.
 If you want things scaled to force-fit them to use most of the screen,
 open the Settings window and turn off the `Keep Page Aspect Ratio` setting.
+This option is global at present, and only takes effect on app restart.
+But don't worry - the file will show up in the `File->Recent Items` menu,
+and it'll even remember what slide you were on when you closed.
+These options can be changed in setting.
 
 === Navigation
 
@@ -134,6 +140,7 @@ You can select the draw tools by clicking, or by their keyboard shortcuts:
 |t|Text
 |m|Marking
 |l|Line (straight)
+|a|Line with arrow head
 |w|Line (wiggly, a.k.a. PolyLine)
 |o|Oval/Circle
 |r|Rectangle/Square
