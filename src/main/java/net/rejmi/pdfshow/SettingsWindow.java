@@ -111,6 +111,10 @@ public class SettingsWindow extends JFrame {
 				settings.set(Setting.SAVE_PAGE_NUMBERS, reopenLastPageCheck.isSelected())
 		);
 
+		keepYellowCheck.addActionListener(e ->
+				settings.set(Setting.KEEP_MARKER_YELLOW, keepYellowCheck.isSelected())
+		);
+
 		aspectFittingCheck.addActionListener(e ->
 				settings.set(Setting.FIT_PAGE, aspectFittingCheck.isSelected())
 		);

@@ -270,7 +270,9 @@ class GMarker extends GObject {
 		AlphaComposite alphaComposite = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha);
 		g2d.setComposite(alphaComposite);
 		g2d.setStroke(new BasicStroke(lineThickness));
-		g2d.setColor(lineColor);
+		g2d.setColor(AppSettings.shared().get(Setting.KEEP_MARKER_YELLOW) ?
+			Color.yellow :
+			lineColor);
 		g2d.drawLine(x, y, x + width, y + height);
 		g2d.setComposite(originalComposite);
 	}
