@@ -11,7 +11,7 @@ import static net.rejmi.pdfshow.Constants.*;
  * The "Settings" in the left toolbar is for things you might change often;
  * this SettingsWindow is for things that are more global in scope.
  * Sample usage:
- * JButton openSettings = new JButton("Open Settings");
+ * JButton openSettings = new JButton("Settings...");
  * openSettings.addActionListener(e -> new SettingsWindow().setVisible(true));
  */
 public class SettingsWindow extends JFrame {
@@ -19,6 +19,7 @@ public class SettingsWindow extends JFrame {
 	private final JCheckBox saveAnnotationsCheck;
 	private final JCheckBox restoreAnnotationsCheck;
 	private final JCheckBox reopenLastPageCheck;
+	private final JCheckBox keepYellowCheck;
 	private final JTextField slideShowInterval;
 	private final JFrame parent;
 
@@ -51,6 +52,7 @@ public class SettingsWindow extends JFrame {
 		saveAnnotationsCheck = new JCheckBox();
 		restoreAnnotationsCheck = new JCheckBox();
 		reopenLastPageCheck = new JCheckBox();
+		keepYellowCheck = new JCheckBox();
 		aspectFittingCheck = new JCheckBox();
 		slideShowInterval = new JTextField(5);
 
@@ -59,19 +61,17 @@ public class SettingsWindow extends JFrame {
 		saveAnnotationsCheck.setSelected(settings.get(Setting.SAVE_ANNOTATIONS));
 		restoreAnnotationsCheck.setSelected(settings.get(Setting.RESTORE_ANNOTATIONS));
 		reopenLastPageCheck.setSelected(settings.get(Setting.SAVE_PAGE_NUMBERS));
+		keepYellowCheck.setSelected(settings.get(Setting.KEEP_MARKER_YELLOW));
 		aspectFittingCheck.setSelected(settings.get(Setting.FIT_PAGE));
 		slideShowInterval.setText(Integer.toString(settings.get(Setting.SLIDE_TIME)));
 
 		int row = 0;
 		addSettingRow(formPanel, gbc, row++, "Save annotations on exit?", saveAnnotationsCheck);
 		addSettingRow(formPanel, gbc, row++, "Restore annotations on open?", restoreAnnotationsCheck);
-		addSettingRow(formPanel, gbc, row++, "Slide show interval (seconds)", slideShowInterval);
 		addSettingRow(formPanel, gbc, row++, "Re-open at last page viewed?", reopenLastPageCheck);
-		addSettingRow(formPanel, gbc, row++, "Keep Page Aspect Ratio", aspectFittingCheck);
-
-		// Example of how a future text setting fits into this layout:
-		// JTextField authorField = new JTextField(15);
-		// addSettingRow(formPanel, gbc, row++, "Default annotation author:", authorField);
+		addSettingRow(formPanel, gbc, row++, "Slide show interval (seconds)", slideShowInterval);
+		addSettingRow(formPanel, gbc, row++, "Keep Marker Yellow?", keepYellowCheck);
+		addSettingRow(formPanel, gbc, row++, "Keep Page Aspect Ratio?", aspectFittingCheck);
 
 		// ActionListeners for settings
 
