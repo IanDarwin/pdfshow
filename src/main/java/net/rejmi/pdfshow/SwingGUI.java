@@ -39,6 +39,7 @@ public class SwingGUI {
 	public static final int FULL_WIDTH = 1024;
 	public static final String MENU_SLIDESHOW = "slideshow";
 	static Logger logger;
+	final String DARWINSYS = "darwinsys.com";
 	
 	static SwingGUI instance;
 
@@ -524,10 +525,10 @@ public class SwingGUI {
 		aboutMI = MenuUtils.mkMenuItem(rb, "help", "about");
 		aboutMI.addActionListener(e->
 				JOptionPane.showMessageDialog(controlFrame,
-						String.format("PDFShow(tm) %s\n(c) 2021-2026 Ian Darwin\n%s\n",
+						String.format("PDFShow™ %s\n© 2021-2027 Ian Darwin\n%s\n",
 								programProps.getProperty(KEY_VERSION),
 								programProps.getProperty(KEY_HOME_URL)),
-						"About PDFShow(tm)",
+						"About PDFShow™",
 						JOptionPane.INFORMATION_MESSAGE));
 		helpMenu.add(aboutMI);
 		final JMenuItem helpButton = MenuUtils.mkMenuItem(rb, "help", "help");
@@ -549,6 +550,14 @@ public class SwingGUI {
 		final JMenuItem feedbackMI = MenuUtils.mkMenuItem(rb, "help", "feedback");
 		feedbackMI.addActionListener(feedbackAction);
 		helpMenu.add(feedbackMI);
+
+		final JMenuItem hireMeMI = MenuUtils.mkMenuItem(rb, "help", "hireme");
+		hireMeMI.addActionListener(e -> JOptionPane.showMessageDialog(controlFrame,
+						String.format("To engage the services of Ian Darwin, please contact me at %3$s%2$c%1$s\n",
+								DARWINSYS, 0100, "ian"),
+						"The one and only advertisement",
+						JOptionPane.INFORMATION_MESSAGE));
+		helpMenu.add(hireMeMI);
 
 		return menuBar;
 	}

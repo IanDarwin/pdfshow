@@ -1,9 +1,12 @@
 = PdfShow: The Simple PDF Presentation Tool
 :author: Ian Darwin
 
-Note: Please sign up for the _very-low-volume_
+*Note*: Please sign up for the _very-low-volume_
 link:mailto:pdfshow-announce+subscribe@darwinsys.com[PDFShow Announcements List]:
 only used for notification of new releases (or major bugs, if any get into production).
+
+*Note*: Beware of scamware! The only authorized download site is
+https://github.com/IanDarwin/pdfshow[my GitHub repository].
 
 `PdfShow` is a simple Java-based PDF viewer specifically for running slide shows.
 If your presentation skills depend on blurry transitions or zippy little animations,
