@@ -88,6 +88,7 @@ public final class Setting<T> {
 	public static final Setting<Boolean> RESTORE_ANNOTATIONS = bool("restore_annotations", true).label("restoreAnnoBox.label").group(Group.GLOBAL);
 	public static final Setting<Boolean> ONE_SHOT_TOOLS    = bool("one_shot_draw_tools", true).label("oneShotBox.label").group(Group.QUICK);
 	public static final Setting<Boolean> FIT_PAGE          = bool("fitpage", true).label("fitPageBox.label").group(Group.GLOBAL).needsRestart();
+	public static final Setting<Boolean> KEEP_MARKER_YELLOW = bool("keepYellow", true).label("keepMarkerYellowLabel").group(Group.GLOBAL);
 	public static final Setting<Integer> SLIDE_TIME        = integer("slide_time", 10, 1, 3600).label("slideDelayButton.label").group(Group.GLOBAL);
 	public static final Setting<Integer> LINE_THICKNESS    = integer("line_thickness", 3, 1, 50).label("lineWidthButton.label").group(Group.QUICK);
 	public static final Setting<String>  FILECHOOSER_DIR   = string("file_chooser_dir", "").group(Group.HIDDEN);
