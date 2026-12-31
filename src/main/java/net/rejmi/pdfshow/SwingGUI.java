@@ -94,7 +94,7 @@ public class SwingGUI {
 
 	// For slide show
     ExecutorService pool = Executors.newSingleThreadExecutor();
-    boolean slideshowDone = false;
+    volatile boolean slideshowDone = false;
 
 	private MonitorMode monitorMode = MonitorMode.SINGLE;
 
@@ -246,7 +246,7 @@ public class SwingGUI {
 					if (Main.debug)
 						System.out.println("Skip wheeling");
 				} else {
-                    moveToPage(currentTab.getPageNumber() + evt.getWheelRotation());
+                    currentTab.moveBy(evt.getWheelRotation());
 				}
 				skipMoveWhileMouseWheeling = !skipMoveWhileMouseWheeling;
 			}
@@ -757,7 +757,10 @@ public class SwingGUI {
 		// Row 1 - just Up button
 		upButton.addActionListener(e -> moveToPage(currentTab.getPageNumber() - 1));
 		navBox.add(upButton);
-		downButton.addActionListener(e -> moveToPage(currentTab.getPageNumber() + 1));
+		downButton.addActionListener(e -> {
+			if (currentTab != null)
+				currentTab.gotoNext();
+		});
 		navBox.add(downButton);
 
 		JButton firstButton = new JButton(getMyImageIcon("Rewind"));
@@ -951,6 +954,8 @@ public class SwingGUI {
                     slideshowDone = true;
                     return;
                 }
+				if (slideshowDone || tab != currentTab)
+					return;
 				if (++slideShowPageNumber > end)
                 	slideShowPageNumber = start;
                 tab.gotoPage(slideShowPageNumber);
@@ -1313,7 +1318,7 @@ public class SwingGUI {
 		pageNumTF.setText(Integer.toString(currentPageNumber));
 		pageCountTF.setText(Integer.toString(currentPageCount));
 		upButton.setEnabled(currentPageNumber > 1);
-		downButton.setEnabled(currentPageNumber < currentPageCount);
+		downButton.setEnabled(currentPageCount > 0);
 	}
 
 	// Graphics helpers

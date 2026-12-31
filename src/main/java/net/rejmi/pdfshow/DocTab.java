@@ -115,13 +115,15 @@ class DocTab extends JPanel {
 	}
 
 	void gotoPage(int page) {
+		if (page < 1 || page > getPageCount() || page == pageNumber)
+			return;
 		pageNumber = page;
 		sbar.setValue(pageNumber);
-		if (pageNumber > doc.getNumberOfPages()) { // both 1-based
-			JOptionPane.showMessageDialog(null, new EndOfShowPane());
-			return;
-		}
 		pdfComponent.repaint();
+		pageChanged();
+	}
+
+	void pageChanged() {
 		SwingGUI.instance.updatePageNumbersDisplay();
 		if (SwingGUI.instance.previewer != null) {
 			SwingGUI.instance.previewer.setPageNumber(pageNumber);
@@ -146,16 +148,28 @@ class DocTab extends JPanel {
 	}
 
 	void gotoNext() {
-		if (pageNumber == getPageCount())
+		moveBy(1);
+	}
+
+	/** A large wheel movement can reach the last page. Only a further step ends the show. */
+	void moveBy(int steps) {
+		final int last = getPageCount();
+		if (steps == 0 || last == 0)
 			return;
-		gotoPage(pageNumber + 1);
+		if (steps > 0 && pageNumber == last) {
+			showEndOfShow();
+			return;
+		}
+		gotoPage(Math.clamp((long) pageNumber + steps, 1, last));
+	}
+
+	void showEndOfShow() {
+		SwingGUI.instance.slideshowDone = true;
+		EndOfShowPane.showFor(this, () -> SwingGUI.instance.closeFile(this));
 	}
 
 	void gotoPrev() {
-		if (pageNumber == 1) {
-			return;
-		}
-		gotoPage(pageNumber - 1);
+		moveBy(-1);
 	}
 
 	/** Insert a new, blank page after the current page */
