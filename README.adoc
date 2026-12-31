@@ -104,8 +104,10 @@ in the View menu (the change takes effect immediately and applies only to the ac
 You can change the default for newly opened documents in the Settings window.
 
 Jumping to the last slide shows that slide. Advance once more with the keyboard,
-the down button or the mouse wheel to see the end screen. Press Escape to return
-to the last slide or choose "Close tab" to close just that document.
+the down button or the mouse wheel to see the end screen. Press Up or Escape,
+click the up button or scroll up one notch to return to the last slide.
+Scrolling up further moves back through the slides.
+Choose "Close tab" to close just that document.
 Timed slide shows still loop.
 
 "It is intuitively obvious", but see https://darwinsys.com/pdfshow/#using_pdfshow[the web site].

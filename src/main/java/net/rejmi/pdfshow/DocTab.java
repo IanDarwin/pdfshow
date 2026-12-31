@@ -37,6 +37,7 @@ class DocTab extends JPanel {
 
 	private final JScrollBar sbar;
 	private final JComponent pdfComponent;
+	private final EndOfShowPane endOfShow;
 	/** one--based pageNumber, usually same as document's page numbering */
 	private int pageNumber = 1;
 	/** The current PDF */
@@ -78,6 +79,11 @@ class DocTab extends JPanel {
 		setDoubleBuffered(true);
 		setLayout(new BorderLayout());
 		pdfComponent = new MainComponent();
+		pdfComponent.setLayout(new BorderLayout());
+		endOfShow = new EndOfShowPane(this::gotoPrev, () -> SwingGUI.instance.closeFile(this));
+		endOfShow.addMouseWheelListener(e -> moveBy(e.getWheelRotation()));
+		endOfShow.setVisible(false);
+		pdfComponent.add(endOfShow);
 		add(pdfComponent, BorderLayout.CENTER);
 		sbar = new JScrollBar(JScrollBar.VERTICAL, 1, 1, 1, getPageCount() + 1);
 		sbar.addAdjustmentListener(e -> {
@@ -128,8 +134,12 @@ class DocTab extends JPanel {
 	}
 
 	void gotoPage(int page) {
-		if (page < 1 || page > getPageCount() || page == pageNumber)
+		if (page < 1 || page > getPageCount() || (page == pageNumber && !isAtEnd()))
 			return;
+		if (isAtEnd()) {
+			endOfShow.setVisible(false);
+			requestFocusInWindow();
+		}
 		pageNumber = page;
 		sbar.setValue(pageNumber);
 		pdfComponent.repaint();
@@ -137,6 +147,8 @@ class DocTab extends JPanel {
 	}
 
 	void pageChanged() {
+		if (isAtEnd())
+			SwingGUI.instance.slideshowDone = true;
 		SwingGUI.instance.updatePageNumbersDisplay();
 		if (SwingGUI.instance.previewer != null) {
 			SwingGUI.instance.previewer.setPageNumber(pageNumber);
@@ -169,16 +181,27 @@ class DocTab extends JPanel {
 		final int last = getPageCount();
 		if (steps == 0 || last == 0)
 			return;
+		// The first backward step from the end screen reveals the last slide.
+		if (isAtEnd()) {
+			if (steps < 0)
+				gotoPage(Math.max(1, last + (steps + 1)));
+			return;
+		}
 		if (steps > 0 && pageNumber == last) {
-			showEndOfShow();
+			endOfShow.setVisible(true);
+			endOfShow.focusBackButton();
+			pageChanged();
 			return;
 		}
 		gotoPage(Math.clamp((long) pageNumber + steps, 1, last));
 	}
 
-	void showEndOfShow() {
-		SwingGUI.instance.slideshowDone = true;
-		EndOfShowPane.showFor(this, () -> SwingGUI.instance.closeFile(this));
+	boolean isAtEnd() {
+		return endOfShow.isVisible();
+	}
+
+	boolean canGoBack() {
+		return isAtEnd() || pageNumber > 1;
 	}
 
 	void gotoPrev() {
@@ -194,7 +217,7 @@ class DocTab extends JPanel {
 		sbar.setMaximum(getPageCount() + 1);
 		addIns.add(pageNumber, new ArrayList<>());
 		annotationsModified = true;
-		gotoNext();
+		gotoPage(pageNumber + 1);
 	}
 	
 	/** Delete the given page
@@ -322,7 +345,7 @@ class DocTab extends JPanel {
 		 */
 		@Override
 		protected void paintComponent(Graphics g) {
-			if (getWidth() <= 0 || getHeight() <= 0) {
+			if (isAtEnd() || getWidth() <= 0 || getHeight() <= 0) {
 				return;
 			}
 			if (pageNumber < 1 || pageNumber > getPageCount()) {

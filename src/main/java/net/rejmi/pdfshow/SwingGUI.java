@@ -768,7 +768,10 @@ public class SwingGUI {
 		navBox.setLayout(new GridLayout(0, 2));
 
 		// Row 1 - just Up button
-		upButton.addActionListener(e -> moveToPage(currentTab.getPageNumber() - 1));
+		upButton.addActionListener(e -> {
+			if (currentTab != null)
+				currentTab.gotoPrev();
+		});
 		navBox.add(upButton);
 		downButton.addActionListener(e -> {
 			if (currentTab != null)
@@ -1326,7 +1329,7 @@ public class SwingGUI {
 	private void moveToPage(int newPage) {
 		int currentPageNumber = currentTab.getPageNumber();
 		final int currentPageCount = currentTab.getPageCount();
-		if (newPage == currentPageNumber) {
+		if (newPage == currentPageNumber && !currentTab.isAtEnd()) {
 			return;
 		}
 		if (newPage < 1) {
@@ -1345,8 +1348,8 @@ public class SwingGUI {
 		final int currentPageCount = currentTab.getPageCount();
 		pageNumTF.setText(Integer.toString(currentPageNumber));
 		pageCountTF.setText(Integer.toString(currentPageCount));
-		upButton.setEnabled(currentPageNumber > 1);
-		downButton.setEnabled(currentPageCount > 0);
+		upButton.setEnabled(currentTab.canGoBack());
+		downButton.setEnabled(currentPageCount > 0 && !currentTab.isAtEnd());
 	}
 
 	// Graphics helpers
