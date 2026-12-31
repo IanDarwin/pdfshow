@@ -67,6 +67,7 @@ public class SwingGUI {
 	private JTabbedPane tabPane;
 	JMenuItem aboutMI;
 	JMenuItem settingsMI;
+	JCheckBoxMenuItem fitPageMI;
 	JFrame bTimerFrame;
 	JLabel emptyViewScreenLabel;
 	volatile DocTab currentTab;
@@ -280,6 +281,7 @@ public class SwingGUI {
 				updatePageNumbersDisplay();
 				syncPreviewer();
 			}
+			syncFitPageControl();
 		});
 		viewFrame.setContentPane(splitPane);
 
@@ -465,6 +467,17 @@ public class SwingGUI {
 
 		final JMenu viewMenu = MenuUtils.mkMenu(rb, "view");
 		menuBar.add(viewMenu);
+
+		fitPageMI = new JCheckBoxMenuItem(
+				I18N.getString(rb, Setting.FIT_PAGE.labelKey(), "Fit page keeping aspect ratio"),
+				settings.get(Setting.FIT_PAGE));
+		fitPageMI.setEnabled(false);
+		fitPageMI.addActionListener(e -> {
+			if (currentTab != null) {
+				currentTab.setFitPage(fitPageMI.isSelected());
+			}
+		});
+		viewMenu.add(fitPageMI);
 
 		JMenuItem favoritesMI = MenuUtils.mkMenuItem(rb, "view","favorites");
 		favoritesMI.setEnabled(false);
@@ -1270,7 +1283,22 @@ public class SwingGUI {
 			loadAnnotations(t, true);
 		}
 		syncPreviewer();	// moveToPage() does nothing if the page didn't change
+		syncFitPageControl();
 		t.repaint();
+	}
+
+	/** Keep the View menu's aspect-ratio checkbox in sync with the active tab. */
+	private void syncFitPageControl() {
+		if (fitPageMI == null) {
+			return;
+		}
+		if (currentTab != null) {
+			fitPageMI.setEnabled(true);
+			fitPageMI.setSelected(currentTab.isFitPage());
+		} else {
+			fitPageMI.setEnabled(false);
+			fitPageMI.setSelected(settings.get(Setting.FIT_PAGE));
+		}
 	}
 
 	/** Make the previewer show the current tab's current page. */
