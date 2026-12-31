@@ -71,7 +71,7 @@ public class SettingsWindow extends JFrame {
 		addSettingRow(formPanel, gbc, row++, "Re-open at last page viewed?", reopenLastPageCheck);
 		addSettingRow(formPanel, gbc, row++, "Slide show interval (seconds)", slideShowInterval);
 		addSettingRow(formPanel, gbc, row++, "Keep Marker Yellow?", keepYellowCheck);
-		addSettingRow(formPanel, gbc, row++, "Keep Page Aspect Ratio?", aspectFittingCheck);
+		addSettingRow(formPanel, gbc, row++, "Keep Page Aspect Ratio (default)?", aspectFittingCheck);
 
 		// ActionListeners for settings
 

@@ -25,9 +25,6 @@ public class Main {
 
 	// Keys for use in preferences are in Constants.java
 
-    // True = keep page ratio, false = stretch to fit window.
-    static boolean FIT_PAGE;
-
     static SwingGUI instance = null;
 
     public static void main(String[] args) throws Exception {
@@ -37,7 +34,6 @@ public class Main {
 
         isMac = System.getProperty("os.name").toLowerCase().startsWith("mac");
         MonitorMode monitorMode = MonitorMode.SINGLE;
-		FIT_PAGE = AppSettings.shared().get(Setting.FIT_PAGE);
 
         // Open files from command line, if any
         int argsUsed = 0;
