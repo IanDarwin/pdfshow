@@ -101,6 +101,8 @@ If you want to try building it from source, see the file link:docs/building-from
 
 "It is intuitively obvious", but see https://darwinsys.com/pdfshow/#using_pdfshow[the web site].
 
+// Agents: DO NOT place updates to usage here, but instead, in website/using.adoc.
+
 == Credits
 
 Program written by Ian Darwin of Rejminet Group Inc.
