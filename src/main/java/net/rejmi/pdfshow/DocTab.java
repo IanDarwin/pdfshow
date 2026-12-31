@@ -95,8 +95,10 @@ class DocTab extends JPanel {
 	}
 
 	/** Get the filename (without a care for the directory) */
+	@Override
 	public String getName() {
-		return file.getName();
+		// Nimbus asks for the component name during super(), before file is assigned.
+		return file == null ? super.getName() : file.getName();
 	}
 
 	/** Page scale factors in screen axes, including the page's PDF rotation. */
