@@ -446,9 +446,13 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>Note: Please sign up for the very-low-volume
+<p><strong>Note</strong>: Please sign up for the <em>very-low-volume</em>
 <a href="mailto:pdfshow-announce+subscribe@darwinsys.com">PDFShow Announcements List</a>:
 only used for notification of new releases (or major bugs, if any get into production).</p>
+</div>
+<div class="paragraph">
+<p><strong>Note</strong>: Beware of scamware! The only authorized download site is
+<a href="https://github.com/IanDarwin/pdfshow">my GitHub repository</a>.</p>
 </div>
 <div class="paragraph">
 <p><code>PdfShow</code> is a simple Java-based PDF viewer specifically for running slide shows.
@@ -543,10 +547,10 @@ pick the <code>pdfshow</code>-x.x.x-with-dependencies.jar.</p>
 <div class="ulist">
 <ul>
 <li>
-<p>the <code>pdfshow</code>-x.x.x.dmg file for macOS(*);</p>
+<p>the <code>PDFShow</code>-x.x.x.dmg file for macOS(*);</p>
 </li>
 <li>
-<p>the <code>pdfshow</code>-x.x.x.msi for MS-Windows;</p>
+<p>the <code>PDFshow</code>-x.x.x.msi for MS-Windows;</p>
 </li>
 <li>
 <p>the <code>pdfshow</code>-x.x.x.rpm for dnf/yum/RPM-based Linux Systems (RHEL, Rocky, Fedora, etc)
@@ -555,7 +559,8 @@ and <code>.deb</code> for Debian, Ubuntu, etc.</p>
 </ul>
 </div>
 <div class="paragraph">
-<p>\* Only built for macOS with Arm64 ("Apple Silicon"), not for macOS with amd64. Build from source.</p>
+<p>Note: Apple installers are built for macOS with Arm64 ("Apple Silicon"), not for macOS with amd64.
+Apple Intel users will need to use the jar-with-dependencies or else build from source.</p>
 </div>
 </div>
 </div>
@@ -563,250 +568,7 @@ and <code>.deb</code> for Debian, Ubuntu, etc.</p>
 <h2 id="using_pdfshow">Using PdfShow</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>On most systems you can start the program from the GUI, or from the command line if you prefer.</p>
-</div>
-<div class="paragraph">
-<p>Like most GUI tools, you can open a file several ways:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>By passing it on the command line (<code>pdfshow my-great-preso.pdf</code>),</p>
-</li>
-<li>
-<p>Via the <code>File&#8594;Open</code> menu,</p>
-</li>
-<li>
-<p>Or via <code>CTRL</code>/<code>CMD</code>-O.</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>You can have multiple files open, using the tab selector at the top.
-As expected, you can drag tabs to change their order in the tabbed pane.</p>
-</div>
-<div class="paragraph">
-<p>This program is intended for slide shows, which are almost always in "landscape mode"
-(oriented like a laptop or computer monitor, not upright like a smartphone).
-Slide decks will be scaled to fit your monitor, but preserving their aspect ratios.
-Book-style documents (portrait mode documents) will take up a portion of the screen.
-If you want things scaled to force-fit them to use most of the screen,
-open the Settings window and turn off the <code>Keep Page Aspect Ratio</code> setting.</p>
-</div>
-<div class="sect2">
-<h3 id="_navigation">Navigation</h3>
-<div class="paragraph">
-<p>You can move around within a file using:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>The mouse scroll wheel for rapid work;</p>
-</li>
-<li>
-<p>The scroll bar at the right side of the current tab;</p>
-</li>
-<li>
-<p>The <code>Up</code> and <code>Down</code> buttons in the nav box;</p>
-</li>
-<li>
-<p>The <code>Begin</code> and <code>End</code> buttons in the nav box (first and last page).</p>
-</li>
-<li>
-<p>Typing a given page number in the page number box in the middle of the nav box;</p>
-</li>
-<li>
-<p>By finding text on a slide (either in a text annotation or in the original);
-use Edit&#8594;Find or CTRL/F for a dialog, or just type in the search box near the middle
-of the tool box.</p>
-</li>
-<li>
-<p>Ensuring the mouse is in the window, and using these shortcuts (not all work on all platforms):</p>
-<div class="ulist">
-<ul>
-<li>
-<p><code>DownArrow</code>, <code>j</code>, <code>SPACE</code>, or <code>RETURN</code> to move to the next page;</p>
-</li>
-<li>
-<p><code>UpArrow</code>, <code>k</code>, <code>DELETE</code>, or <code>BACKSPACE</code> to move to the previous page.</p>
-</li>
-</ul>
-</div>
-</li>
-</ul>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_drawing">Drawing</h3>
-<div class="paragraph">
-<p>There are multiple draw tool icons in the toolbox:
-Text, highlight, line, polyline, circle/oval, and rectangle.
-There is a setting at the bottom of the toolbox to set if
-these (except highlight) are "sticky", that is,
-you stay in that mode until you click a different one, or non-sticky, that is,
-you draw once and the program reverts to "selection" mode.</p>
-</div>
-<div class="paragraph">
-<p>The drawing modes for straight line, polyline, oval, and rectangle,
-will rubber-band as you draw it, like most draw programs.
-Each graphic object that you attach to a page will stay with that page
-until you close the file or exit the application.</p>
-</div>
-<div class="paragraph">
-<p>Note that the drawn objects other than text are immutable, e.g., you cannot resize a rectangle
-after you finish drawing it, you can only move it (or delete it).
-Text is mutable: double-click on a text object for a dialog to revise it, or copy/paste.</p>
-</div>
-<div class="paragraph">
-<p>You can select the draw tools by clicking, or by their keyboard shortcuts:</p>
-</div>
-<table id="draw-shortcuts" class="tableblock frame-all grid-all stretch">
-<caption class="title">Table 1. Draw Tool Keyboard Shortcuts</caption>
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 66.6667%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">s</th>
-<th class="tableblock halign-left valign-top">Select</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">t</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Text</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">m</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Marking</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">l</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Line (straight)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">w</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Line (wiggly, a.k.a. PolyLine)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">o</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Oval/Circle</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">r</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Rectangle/Square</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">x</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Extract Text from PDF</p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>Most of these will be reasonably obvious to anyone who&#8217;s used a graphical user interface.
-There&#8217;s a difference between <code>Select</code> and <code>Extract Text</code>.
-<code>Select</code> is used to pick an "annotation" or drawing element that you&#8217;ve added to the current page.
-Since PDFs consist of a mix of text and images, <code>Extract Text</code> lets you select text by <em>dragging a region</em>
-and will copy any text within that region nito the cut buffer;
-You can then switch to another program and paste your text in.</p>
-</div>
-<div class="paragraph">
-<p>The Undo button (or CTRL/Z CMD/Z) <em>removes</em> the most-recently added graphic each time it&#8217;s pressed.
-To delete an arbitrary graphic, click the <code>Select</code> icon then select the item
-you want to get rid of, then either use the <code>Delete</code> key (if it&#8217;s not mapped to
-VK_UP as it is on some systems) or use the <code>Edit&#8594;Delete Selected</code> menu item.
-The Trash Can icon is the most drastic: it removes <strong>all</strong> graphics from the current page.
-There&#8217;s no undo for this at the moment!</p>
-</div>
-<div class="paragraph">
-<p>Items that you draw can be saved on disk in a "serialized" (<code>.ser</code>) file format.
-You can either enable this in in the bottom left toolbar before exiting the PDF, or save it from the <code>File</code> menu.
-The fill will have the same filename as the PDF it is based on.
-You can restore these from the File menu.
-Note that adding or removing pages and re-saving the PDF will cause the restored annotations to appear on the wrong page.
-I am open to well-reasoned arguments in favor of saving them into the PDF,
-especially if accompanied by a "pull request" containing working code.</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_break_timer">Break Timer</h3>
-<div class="paragraph">
-<p>The break timer is activated from the View menu or from the "clock" button in the toolbox.
-Set the time you want in the drop-down/textbox at the bottom, and press Start
-to show the count-down window. There are some adjusters like +1 and -1 which add or subtract a minute.
-The window can be resized, moved, etc., in case you need to refer back to the slides
-(as is the case when an attendee asks a question when on a long break).
-Just remember to bring the timer window back to the front when finished!</p>
-</div>
-<div class="paragraph">
-<p>The Break Timer will choose one of several break-related theme photos to use as a background.
-If you&#8217;d like to add your own, create a directory in your home directory
-named <em>.pdfshow/images</em>, and name the image files <em>break-background<strong>N</strong>.png</em>, where 'N' is
-a single digit from 1 to 9. Other files will be ignored. Since the selection is random,
-it may choose your images or the built-in ones, on a per-run basis.
-That is, you may get one image all day, but you&#8217;ll (probably!) get a different one tomorrow.</p>
-</div>
-<div class="imageblock">
-<div class="content">
-<img src="images/breaktimer.png" alt="breaktimer" width="709px">
-</div>
-</div>
-<div class="paragraph">
-<p>When the time expires, you can click <code>Close</code> and the timer window will disappear.</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_one_or_two_monitors">One or Two Monitors</h3>
-<div class="paragraph">
-<p>If you have one monitor, you get the standard view window.
-If you have two, you can try the -2 argument when starting the program;
-this will put the control screen on the first monitor
-and take the second monitor entirely for the slideshow.</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>You can&#8217;t draw on the miniature view (yet?), and it doesn&#8217;t show your drawings.</p>
-</li>
-<li>
-<p>If you unplug the second monitor, you have to re-start PDFshow, but that shouldn&#8217;t be a problem.</p>
-</li>
-</ul>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_auto_show_mode">Auto Show Mode</h3>
-<div class="paragraph">
-<p>There are two modes for auto-presenting, which I call "across" and "down".
-Across mode goes across all the tabs, showing the current slide from each.
-This might be useful when, for example, the training company provides a standard
-slide deck that you have to use, but you want a show alternating between their opening slide
-and your own informational slide during the pre-class period.
-That&#8217;s the use case I designed it for, but your mileage may vary.</p>
-</div>
-<div class="paragraph">
-<p>"Down" mode is normal slide show mode - run through all the slides in one tab.
-Or, select <code>Custom Slide Show</code> and list the slide numbers in the current tab to display.</p>
-</div>
-<div class="paragraph">
-<p>For both modes, there is a single "Interval time" setting, which controls the speed
-of both modes, and takes effect on the next slide if changed during a show.
-The "Stop slide" button is at the bottom left, below the Settings.</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_settings">Settings</h3>
-<div class="paragraph">
-<p>There is a Settings section in the lower part of the left-hand pane.
-There is a color bar with 7 predefined colors but the 8th space is a color chooser.
-There are pop up dialogs to choose a font and to set the drawing line thickness.</p>
-</div>
-<div class="paragraph">
-<p>The "Open at last-used page" is for the case where a slideshow takes more than one day,
-and your computer gets shut down overnight; in the morning when you open the file again
-it will resume where you left off. This behaviour is true by default.</p>
-</div>
+<p>See the page on link:using PdfShow[using.html].</p>
 </div>
 </div>
 </div>
@@ -821,7 +583,7 @@ it will resume where you left off. This behaviour is true by default.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-13 19:31:06 -0500
+Last updated 2026-12-31 14:04:59 -0500
 </div>
 </div>
 </body>

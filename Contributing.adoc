@@ -11,12 +11,9 @@ Code - see below.
 
 == Contributing Code
 
-If you're not familiar with git, then git working on git. I mean, get working on it.
+If you're not familiar with git, then git working on git. I mean, get working on (g)it.
 
-Github has workflow stuff beyond plain git - see their
-https://guides.github.com[tutorials] and
-https://labs.github.com[labs] as well as many others on the web.
-But we're not using that stuff yet.
+Github has workflow stuff beyond plain git, but the only part we use is the common Pull Requests.
 
 Fork the repository (button in upper right).
 
@@ -28,13 +25,17 @@ And do it before you start coding, so we don't wind up with a conflict
 (either two people working on the same change, or one person working on a change
 that the management disagrees with :-)).
 
+If you change affects how users deal with the application, please update website/using.adoc.
+Don't add to the README section on "Using", which just links to the website;
+added changes in README appear out of context.
+
 Test your change with multiple documents, preferably on two platforms (Mac, Windows, *Nix).
 
 When you're sure it's right, please create a Pull Request. And if you don't hear back
 within 72 hours, please ping the management.
 
-*Legal notice*: Sending a pull request constitutes your "irrevocable, world-wide, non-exclusive" agreement 
-to have your code contribution licensed as shown in the LICENSE file. In most countries
+*Legal notice*: Sending a pull request constitutes your "irrevocable, world-wide, non-exclusive"
+agreement to have your code contribution licensed as shown in the LICENSE file. In most countries
 you retain copyright in your contribution. We will never change the license retroactively.
 
 Thank you!
