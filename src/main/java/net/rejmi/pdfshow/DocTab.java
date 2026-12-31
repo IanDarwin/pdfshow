@@ -49,6 +49,8 @@ class DocTab extends JPanel {
 	PDFTextStripper textStripper;
 	/** Scaling to make the document fit */
 	float scaleX, scaleY;
+	/** True = keep page aspect ratio, false = stretch to fit window */
+	private boolean fitPage = AppSettings.shared().get(Setting.FIT_PAGE);
 	/** Our user's annotations for this doc, indexed by page#-1 to get list */
 	List<List<GObject>> addIns;
 	/** True once annotations were removed or the page structure changed since the last save/load */
@@ -109,9 +111,20 @@ class DocTab extends JPanel {
 		return pageScaleFor(pageNumber);
 	}
 
+	boolean isFitPage() {
+		return fitPage;
+	}
+
+	void setFitPage(boolean fitPage) {
+		if (this.fitPage == fitPage)
+			return;
+		this.fitPage = fitPage;
+		pdfComponent.repaint();
+	}
+
 	/** The scale at which the given (one-based) page is shown at the current size. */
 	PageScale pageScaleFor(int pageNum) {
-		return pageScale(doc.getPage(pageNum - 1), pdfComponent.getSize(), Main.FIT_PAGE);
+		return pageScale(doc.getPage(pageNum - 1), pdfComponent.getSize(), fitPage);
 	}
 
 	void gotoPage(int page) {
@@ -317,7 +330,7 @@ class DocTab extends JPanel {
 			}
 			try {
 				// Use the current page and canvas size so a resize or page turn updates the fit.
-				final PageScale scale = pageScale(doc.getPage(pageNumber - 1), getSize(), Main.FIT_PAGE);
+				final PageScale scale = pageScale(doc.getPage(pageNumber - 1), getSize(), fitPage);
 				scaleX = scale.x();
 				scaleY = scale.y();
 				// PdfBox leaves the Graphics2D in whatever state it used for the
@@ -325,7 +338,7 @@ class DocTab extends JPanel {
 				// Keep the annotations on the original Swing graphics context.
 				final Graphics2D pdfG = (Graphics2D) g.create();
 				try {
-					if (Main.FIT_PAGE) {
+					if (fitPage) {
 						pdfG.setColor(getBackground());
 						pdfG.fillRect(0, 0, getWidth(), getHeight());
 					}
