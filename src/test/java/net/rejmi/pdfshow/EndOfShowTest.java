@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseWheelEvent;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.function.Consumer;
 
+import javax.swing.JComponent;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 
@@ -27,11 +29,9 @@ class EndOfShowTest {
 		}
 
 		@Override
-		void pageChanged() {}
-
-		@Override
-		void showEndOfShow() {
-			prompts++;
+		void pageChanged() {
+			if (isAtEnd())
+				prompts++;
 		}
 	}
 
@@ -59,6 +59,11 @@ class EndOfShowTest {
 			assertEquals(1, tab.getPageCount());
 			assertSame(annotations, tab.getCurrentAddIns());
 			assertEquals(1, annotations.size());
+			assertTrue(tab.canGoBack());
+			tab.gotoPrev();
+			assertFalse(tab.isAtEnd());
+			assertFalse(tab.canGoBack());
+			assertSame(annotations, tab.getCurrentAddIns());
 		});
 	}
 
@@ -74,8 +79,10 @@ class EndOfShowTest {
 			tab.gotoNext();
 			assertEquals(1, tab.prompts);
 			assertEquals(3, tab.getPageNumber());
-			tab.gotoPrev();
-			assertEquals(2, tab.getPageNumber());
+			tab.gotoNext();
+			assertEquals(1, tab.prompts);
+			tab.gotoPage(3);
+			assertFalse(tab.isAtEnd());
 		});
 	}
 
@@ -91,6 +98,43 @@ class EndOfShowTest {
 			assertEquals(1, tab.prompts);
 			tab.moveBy(-5);
 			assertEquals(1, tab.getPageNumber());
+		});
+	}
+
+	@Test
+	void previousReturnsToTheLastPageBeforeMovingBack(@TempDir Path dir) throws Exception {
+		withSlides(dir, 3, tab -> {
+			tab.gotoPage(3);
+			tab.gotoNext();
+			tab.gotoPrev();
+			assertEquals(3, tab.getPageNumber());
+			tab.gotoPrev();
+			assertEquals(2, tab.getPageNumber());
+		});
+	}
+
+	@Test
+	void wheelCountsTheEndScreenAsOneStep(@TempDir Path dir) throws Exception {
+		withSlides(dir, 5, tab -> {
+			tab.gotoPage(5);
+			tab.gotoNext();
+			var canvas = (JComponent) tab.getComponent(0);
+			var pane = (EndOfShowPane) canvas.getComponent(0);
+			pane.dispatchEvent(new MouseWheelEvent(pane, MouseWheelEvent.MOUSE_WHEEL, 0,
+				0, 10, 10, 0, false, MouseWheelEvent.WHEEL_UNIT_SCROLL, 1, -3));
+			assertFalse(tab.isAtEnd());
+			assertEquals(3, tab.getPageNumber());
+		});
+	}
+
+	@Test
+	void insertingAfterTheEndShowsTheNewPage(@TempDir Path dir) throws Exception {
+		withSlides(dir, 1, tab -> {
+			tab.gotoNext();
+			tab.insertNewPage();
+			assertFalse(tab.isAtEnd());
+			assertEquals(2, tab.getPageNumber());
+			assertEquals(2, tab.getPageCount());
 		});
 	}
 
