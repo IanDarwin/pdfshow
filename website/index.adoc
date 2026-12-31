@@ -76,7 +76,9 @@ Apple Intel users will need to use the jar-with-dependencies or else build from 
 [[using_pdfshow]]
 == Using PdfShow
 
-On most systems you can start the program from the GUI, or from the command line, as you prefer.
+On most systems you can start the program from the GUI, or from the command line 
+with or without filename arguments, as you prefer.
+
 
 Like most GUI tools, you can open a file several ways:
 
@@ -87,6 +89,8 @@ Like most GUI tools, you can open a file several ways:
 
 You can have multiple files open, using the tab selector at the top.
 As expected, you can drag tabs to change their order in the tabbed pane.
+If an instance is already running when you open a file from the command line,
+the file will be opened in the running instance.
 
 This program is intended for slide shows, which are almost always in "landscape mode"
 (oriented like a laptop or computer monitor, not upright like a smartphone).
@@ -94,10 +98,12 @@ Slide decks will be scaled to fit your monitor, but preserving their aspect rati
 Book-style documents (manuals, most portrait mode documents) will take up a portion of the screen.
 If you want things scaled to force-fit them to use most of the screen,
 open the Settings window and turn off the `Keep Page Aspect Ratio` setting.
-This option is global at present, and only takes effect on app restart.
-But don't worry - the file will show up in the `File->Recent Items` menu,
-and it'll even remember what slide you were on when you closed.
-These options can be changed in setting.
+You can change this setting for an individual document from the `View->Fit Page` menu.
+
+When you close a file or exit the application, `pdfshow` will by default save the page number
+you were on. This is useful when running a multi-day presentation, but less useful when
+you start over each day.
+This option can be changed in the settings.
 
 === Navigation
 
@@ -114,6 +120,14 @@ of the tool box.
 * Ensuring the mouse is in the window, and using these shortcuts (not all work on all platforms):
 ** `DownArrow`, `j`, `SPACE`, or `RETURN` to move to the next page;
 ** `UpArrow`, `k`, `DELETE`, or `BACKSPACE` to move to the previous page.
+
+Moving to the last slide shows that slide. Advance once more with the keyboard,
+the down button or the mouse wheel to see the `End of Show` screen.
+Press `Up` or `Escape`, click the `Up` button,
+or scroll up one notch to return to the last slide.
+Scrolling up further moves back through the slides.
+Choose "Close tab" to close just that document.
+Timed slide shows still loop.
 
 === Drawing
 
@@ -164,13 +178,16 @@ VK_UP as it is on some systems) or use the `Edit->Delete Selected` menu item.
 The Trash Can icon is the most drastic: it removes *all* graphics from the current page.
 There's no undo for this at the moment!
 
-Items that you draw can be saved on disk in a "serialized" (`.ser`) file format.
-You can either enable this in in the bottom left toolbar before exiting the PDF, or save it from the `File` menu.
-The fill will have the same filename as the PDF it is based on.
+Items that you draw will by default be saved on disk in a "serialized" (`.ser`) file format.
+If you prefer to start clean each time you run a show,
+you can disable this in Settings before exiting the PDF.
+The saved annotations will be created in a directory `~/.pdfshow`.
 You can restore these from the File menu.
 Note that adding or removing pages and re-saving the PDF will cause the restored annotations to appear on the wrong page.
 I am open to well-reasoned arguments in favor of saving them into the PDF,
 especially if accompanied by a "pull request" containing working code.
+But more likely we'll change the save format to JSON, which you can fix by
+using a plain-text editor and changing the page numbers (carefully).
 
 === Break Timer
 

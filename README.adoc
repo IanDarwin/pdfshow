@@ -83,12 +83,13 @@ If you already have a current Java installed, you may prefer to run the `jar-wit
 you have a JDK that will work with `PdfShow`.
 This JAR is usually built with {current-java-ver} or later.
 
-For MS-Windows, assuming the `winget` db is update-to-date (which it sometimes is), just type this in a terminal window:
+For MS-Windows, I was putting the program into the MS App Store so you
+could install i with `winget install RejminetGroupInc.PDFShow` (That's
+really me; Rejminet Group Inc. is my consulting company.) However, the
+process has become too cumbersome due to the files you have to
+download. I recommend that you **do not use winget** as you will get a very old version.
 
-	winget install RejminetGroupInc.PDFShow
-
-(That's really me; Rejminet Group Inc. is my consulting company.)
-
+Until this process gets simplified,
 Windows users can also download the .msi and click on it to start the install.
 
 Finally, if there's no installer for you, but you have Java,
@@ -97,18 +98,6 @@ there's a Jar file that you can run with `java -jar`.
 If you want to try building it from source, see the file link:docs/building-from-source.adoc[].
 
 == Using PdfShow
-
-PdfShow fits each slide to the window without stretching it, keeping its aspect ratio.
-To stretch the current document to fill the viewing area instead, uncheck "Fit page keeping aspect ratio"
-in the View menu (the change takes effect immediately and applies only to the active tab).
-You can change the default for newly opened documents in the Settings window.
-
-Jumping to the last slide shows that slide. Advance once more with the keyboard,
-the down button or the mouse wheel to see the end screen. Press Up or Escape,
-click the up button or scroll up one notch to return to the last slide.
-Scrolling up further moves back through the slides.
-Choose "Close tab" to close just that document.
-Timed slide shows still loop.
 
 "It is intuitively obvious", but see https://darwinsys.com/pdfshow/#using_pdfshow[the web site].
 
