@@ -3,6 +3,23 @@
 The release notes for current and past releases are in the github under releases.
 But a more convenient listing follows:
 
+== Release 1.1.5 "More To Go"
+
+Aspect-ratio fitting switch is now per-document and takes effect immediately.
+
+Shows an "End of show" slide if you go off the deep end of a show (per tab).
+
+Adds some missing keyboard shortcuts.
+
+Help->About now shows the version number correctly (automated as part of build).
+(This was actually added late in the 1.1.4 release).
+
+More tweaks to the corresponding web site.
+
+Bug fix: Clear Recents Menu takes effect immediately, not after app restart.
+
+The project welcomes two AI-wielding contributors via GitHub, daoyyy7777 and gaoxiaoqiang.101.
+
 == Release 1.1.4 "Fix a Mac and Get stuff back"
 
 Improved macOS integration: 
