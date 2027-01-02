@@ -1,7 +1,7 @@
 ifndef::ver[]
 :ver: 1.1.5
 endif::[]
-:sillyName: Hogmany Here
+:sillyName: Hogmanay Here
 ifndef::current-java-ver[]
 :current-java-ver: Java 25
 endif::[]
@@ -10,6 +10,8 @@ endif::[]
 :download-link: {releases-link}/download/v{ver}
 
 = PdfShow Version {ver} ("{sillyName}")
+
+The release is a day late for Hogmanay, but close enough.
 
 `PdfShow` is a PDF viewer specifically for running slide shows.
 I wrote it because I sometimes teach from PDFs and was tired of general-purpose programs 
