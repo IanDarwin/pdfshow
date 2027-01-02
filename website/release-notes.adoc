@@ -3,7 +3,7 @@
 The release notes for current and past releases are in the github under releases.
 But a more convenient listing follows:
 
-== Release 1.1.5 "More To Go"
+== Release 1.1.5 "Hogmanay Here"
 
 Aspect-ratio fitting switch is now per-document and takes effect immediately.
 
