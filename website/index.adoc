@@ -76,7 +76,7 @@ Apple Intel users will need to use the jar-with-dependencies or else build from 
 [[using_pdfshow]]
 == Using PdfShow
 
-See the page on link:using PdfShow[using.html].
+See the page on link:using.html[using PdfShow].
 
 == Credits
 
