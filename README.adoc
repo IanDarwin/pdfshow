@@ -1,7 +1,7 @@
 ifndef::ver[]
-:ver: 1.1.4
+:ver: 1.1.5
 endif::[]
-:sillyName: Fix a Mac and Get stuff back
+:sillyName: Hogmany Here
 ifndef::current-java-ver[]
 :current-java-ver: Java 25
 endif::[]
@@ -47,7 +47,17 @@ within the general tone of the program - _minimalist, but functional._
 
 == Recent Changes
 
-Here's a very brief summary. For the details please see the https://darwinsys.com/pdfshow/release-notes.html[Release Notes].
+Here's a very brief summary. For the details please see the 
+https://darwinsys.com/pdfshow/release-notes.html[Release Notes].
+
+1.1.5 More options. Better saving of annotations.
+Move usage info from README and index into new website page `using`.
+Fix crash when using Nimbus Look-and-Feel on MS-Windows.
+Make aspect-ratio fitting per-document, and take effect immediately.
+Show an end screen when advancing past the last slide.
+Improve Help About; plug mail list.
+Add 'Keep Marker Yellow' option setting.
+Get version number into About dialog.
 
 1.1.4 Improvements to macOS experience; fixes to saving with annotations, drawing,
 
@@ -73,7 +83,7 @@ There are installers for the major operating systems:
 |Java|fat jar|n/a/|{download-link}/pdfshow-{ver}-jar-with-dependencies.jar
 |====
 
-(Winget does not currently install the latest version, sorry.)
+(Winget does not currently install a current version, sorry.)
 
 Or check the {releases-link}[latest release under the _Assets_ dropdown].
 
